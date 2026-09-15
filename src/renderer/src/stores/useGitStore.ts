@@ -1,0 +1,377 @@
+import { create } from 'zustand';
+import { 
+  GitBranch, 
+  GitCommandLog, 
+  GitCommit, 
+  GitFileDiff, 
+  GitFileStatus, 
+  GitRepositoryInfo, 
+  GitStatusSummary 
+} from '@shared/types';
+import { gitClient } from '../lib/gitClient';
+
+interface GitState {
+  // Repository
+  repoPath: string | null;
+  repoName: string;
+  recentRepos: GitRepositoryInfo[];
+  isLoading: boolean;
+  isSyncing: boolean;
+  error: string | null;
+
+  // Working state
+  activeView: 'graph' | 'changes';
+  status: GitStatusSummary | null;
+  commits: GitCommit[];
+  branches: GitBranch[];
+  
+  // Selection
+  selectedCommit: GitCommit | null;
+  selectedCommitFiles: GitFileStatus[];
+  selectedFile: GitFileStatus | null;
+  fileDiff: GitFileDiff | null;
+  diffViewMode: 'split' | 'unified';
+
+  // Overlays & drawers
+  isCommandPaletteOpen: boolean;
+  isNewBranchModalOpen: boolean;
+  isConsoleOpen: boolean;
+  searchQuery: string;
+  logs: GitCommandLog[];
+
+  // Actions
+  init: () => Promise<void>;
+  openRepoDialog: () => Promise<void>;
+  loadRepo: (path: string) => Promise<void>;
+  refreshAll: () => Promise<void>;
+  refreshStatus: () => Promise<void>;
+  setActiveView: (view: 'graph' | 'changes') => void;
+  setSearchQuery: (query: string) => void;
+  setDiffViewMode: (mode: 'split' | 'unified') => void;
+  
+  // Selections
+  selectCommit: (commit: GitCommit) => Promise<void>;
+  selectFile: (file: GitFileStatus, staged?: boolean, commitHash?: string) => Promise<void>;
+  
+  // Git operations
+  stageFile: (file: GitFileStatus) => Promise<void>;
+  unstageFile: (file: GitFileStatus) => Promise<void>;
+  stageAll: () => Promise<void>;
+  unstageAll: () => Promise<void>;
+  discardChanges: (file: GitFileStatus) => Promise<void>;
+  createCommit: (message: string) => Promise<void>;
+  
+  // Branch & Remote
+  checkoutBranch: (branchName: string) => Promise<void>;
+  createBranch: (branchName: string, startPoint?: string) => Promise<void>;
+  fetch: () => Promise<void>;
+  pull: () => Promise<void>;
+  push: () => Promise<void>;
+
+  // UI helpers
+  setCommandPaletteOpen: (open: boolean) => void;
+  setNewBranchModalOpen: (open: boolean) => void;
+  setConsoleOpen: (open: boolean) => void;
+  addLog: (log: GitCommandLog) => void;
+  clearError: () => void;
+}
+
+export const useGitStore = create<GitState>((set, get) => ({
+  repoPath: null,
+  repoName: '',
+  recentRepos: [],
+  isLoading: false,
+  isSyncing: false,
+  error: null,
+
+  activeView: 'graph',
+  status: null,
+  commits: [],
+  branches: [],
+
+  selectedCommit: null,
+  selectedCommitFiles: [],
+  selectedFile: null,
+  fileDiff: null,
+  diffViewMode: 'unified',
+
+  isCommandPaletteOpen: false,
+  isNewBranchModalOpen: false,
+  isConsoleOpen: false,
+  searchQuery: '',
+  logs: [],
+
+  init: async () => {
+    // Listen for Git command logs
+    gitClient.onGitCommandLogged(log => {
+      get().addLog(log);
+    });
+
+    try {
+      const recents = await gitClient.getRecentRepositories();
+      set({ recentRepos: recents });
+
+      if (recents.length > 0) {
+        await get().loadRepo(recents[0].path);
+      } else {
+        // Try fallback to current directory
+        const defaultPath = 'C:\\Projects\\gitflow';
+        const isValid = await gitClient.validateRepository(defaultPath).catch(() => false);
+        if (isValid) {
+          await get().loadRepo(defaultPath);
+        }
+      }
+    } catch (err: any) {
+      console.warn('Init error:', err);
+    }
+  },
+
+  openRepoDialog: async () => {
+    try {
+      const path = await gitClient.openDirectoryDialog();
+      if (path) {
+        await get().loadRepo(path);
+      }
+    } catch (err: any) {
+      set({ error: err.message || 'Failed to open repository' });
+    }
+  },
+
+  loadRepo: async (repoPath: string) => {
+    set({ isLoading: true, error: null });
+    const name = repoPath.split(/[\\/]/).filter(Boolean).pop() || repoPath;
+
+    try {
+      const [status, commits, branches, recents] = await Promise.all([
+        gitClient.getStatus(repoPath).catch(() => null),
+        gitClient.getCommits(repoPath, 150).catch(() => []),
+        gitClient.getBranches(repoPath).catch(() => []),
+        gitClient.getRecentRepositories().catch(() => [])
+      ]);
+
+      const initialCommit = commits.length > 0 ? commits[0] : null;
+
+      set({
+        repoPath,
+        repoName: name,
+        status,
+        commits,
+        branches,
+        recentRepos: recents,
+        selectedCommit: initialCommit,
+        isLoading: false
+      });
+
+      if (initialCommit) {
+        get().selectCommit(initialCommit);
+      }
+    } catch (err: any) {
+      set({ isLoading: false, error: err.message || 'Failed to load repository data' });
+    }
+  },
+
+  refreshAll: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+
+    try {
+      const [status, commits, branches] = await Promise.all([
+        gitClient.getStatus(repoPath),
+        gitClient.getCommits(repoPath, 150),
+        gitClient.getBranches(repoPath)
+      ]);
+
+      set({ status, commits, branches });
+    } catch (err: any) {
+      console.error('Failed to refresh:', err);
+    }
+  },
+
+  refreshStatus: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      const status = await gitClient.getStatus(repoPath);
+      set({ status });
+    } catch (err: any) {
+      console.error('Failed to refresh status:', err);
+    }
+  },
+
+  setActiveView: (activeView) => set({ activeView }),
+  setSearchQuery: (searchQuery) => set({ searchQuery }),
+  setDiffViewMode: (diffViewMode) => set({ diffViewMode }),
+
+  selectCommit: async (commit) => {
+    const { repoPath } = get();
+    set({ selectedCommit: commit });
+    if (!repoPath) return;
+
+    try {
+      const { files } = await gitClient.getCommitDetails(repoPath, commit.hash);
+      set({ selectedCommitFiles: files });
+
+      if (files.length > 0) {
+        get().selectFile(files[0], false, commit.hash);
+      } else {
+        set({ selectedFile: null, fileDiff: null });
+      }
+    } catch (err: any) {
+      console.error('Failed to load commit details:', err);
+    }
+  },
+
+  selectFile: async (file, staged = false, commitHash) => {
+    const { repoPath } = get();
+    set({ selectedFile: file });
+    if (!repoPath) return;
+
+    try {
+      const diff = await gitClient.getFileDiff(repoPath, file.path, staged, commitHash);
+      set({ fileDiff: diff });
+    } catch (err: any) {
+      console.error('Failed to load diff:', err);
+    }
+  },
+
+  stageFile: async (file) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      await gitClient.stageFile(repoPath, file.path);
+      await get().refreshStatus();
+    } catch (err: any) {
+      set({ error: err.message });
+    }
+  },
+
+  unstageFile: async (file) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      await gitClient.unstageFile(repoPath, file.path);
+      await get().refreshStatus();
+    } catch (err: any) {
+      set({ error: err.message });
+    }
+  },
+
+  stageAll: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      await gitClient.stageAll(repoPath);
+      await get().refreshStatus();
+    } catch (err: any) {
+      set({ error: err.message });
+    }
+  },
+
+  unstageAll: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      await gitClient.unstageAll(repoPath);
+      await get().refreshStatus();
+    } catch (err: any) {
+      set({ error: err.message });
+    }
+  },
+
+  discardChanges: async (file) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      const isUntracked = file.status === 'untracked';
+      await gitClient.discardFileChanges(repoPath, file.path, isUntracked);
+      await get().refreshStatus();
+      set({ selectedFile: null, fileDiff: null });
+    } catch (err: any) {
+      set({ error: err.message });
+    }
+  },
+
+  createCommit: async (message) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isLoading: true, error: null });
+    try {
+      await gitClient.createCommit(repoPath, message);
+      await get().refreshAll();
+      set({ isLoading: false, activeView: 'graph' });
+    } catch (err: any) {
+      set({ isLoading: false, error: err.message });
+    }
+  },
+
+  checkoutBranch: async (branchName) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isLoading: true, error: null });
+    try {
+      await gitClient.checkoutBranch(repoPath, branchName);
+      await get().refreshAll();
+      set({ isLoading: false });
+    } catch (err: any) {
+      set({ isLoading: false, error: err.message });
+    }
+  },
+
+  createBranch: async (branchName, startPoint) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isLoading: true, error: null });
+    try {
+      await gitClient.createBranch(repoPath, branchName, startPoint);
+      await get().refreshAll();
+      set({ isLoading: false, isNewBranchModalOpen: false });
+    } catch (err: any) {
+      set({ isLoading: false, error: err.message });
+    }
+  },
+
+  fetch: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isSyncing: true, error: null });
+    try {
+      await gitClient.fetch(repoPath);
+      await get().refreshAll();
+      set({ isSyncing: false });
+    } catch (err: any) {
+      set({ isSyncing: false, error: err.message });
+    }
+  },
+
+  pull: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isSyncing: true, error: null });
+    try {
+      await gitClient.pull(repoPath);
+      await get().refreshAll();
+      set({ isSyncing: false });
+    } catch (err: any) {
+      set({ isSyncing: false, error: err.message });
+    }
+  },
+
+  push: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isSyncing: true, error: null });
+    try {
+      await gitClient.push(repoPath);
+      await get().refreshAll();
+      set({ isSyncing: false });
+    } catch (err: any) {
+      set({ isSyncing: false, error: err.message });
+    }
+  },
+
+  setCommandPaletteOpen: (isCommandPaletteOpen) => set({ isCommandPaletteOpen }),
+  setNewBranchModalOpen: (isNewBranchModalOpen) => set({ isNewBranchModalOpen }),
+  setConsoleOpen: (isConsoleOpen) => set({ isConsoleOpen }),
+  addLog: (log) => set((state) => ({ logs: [log, ...state.logs.slice(0, 99)] })),
+  clearError: () => set({ error: null })
+}));
