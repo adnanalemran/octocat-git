@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { TitleBar } from './TitleBar';
 import { Sidebar } from './Sidebar';
 import { CommitGraph } from '../../features/graph/CommitGraph';
@@ -10,23 +10,73 @@ import { CommandPalette } from '../CommandPalette';
 import { NewBranchModal } from '../NewBranchModal';
 import { GitFlowModal } from '../GitFlowModal';
 import { MergeBranchModal } from '../MergeBranchModal';
+import { BranchCompareModal } from '../BranchCompareModal';
 import { useGitStore } from '../../stores/useGitStore';
 import { AlertCircle, X, FolderOpen, Loader2 } from 'lucide-react';
 
+const SIDEBAR_MIN_WIDTH = 200;
+const SIDEBAR_MAX_WIDTH = 480;
+const SIDEBAR_DEFAULT_WIDTH = 260;
+const SIDEBAR_WIDTH_STORAGE_KEY = 'gitflow:sidebarWidth';
+
 export const AppLayout: React.FC = () => {
-  const { 
-    init, 
-    repoPath, 
-    activeView, 
-    error, 
-    clearError, 
-    isLoading, 
-    openRepoDialog 
+  const {
+    init,
+    repoPath,
+    activeView,
+    error,
+    clearError,
+    isLoading,
+    openRepoDialog
   } = useGitStore();
+
+  const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
+    if (typeof window === 'undefined') return SIDEBAR_DEFAULT_WIDTH;
+    const stored = Number(window.localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY));
+    return Number.isFinite(stored) && stored >= SIDEBAR_MIN_WIDTH && stored <= SIDEBAR_MAX_WIDTH
+      ? stored
+      : SIDEBAR_DEFAULT_WIDTH;
+  });
+  const [isResizingSidebar, setIsResizingSidebar] = useState(false);
+  const workspaceRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     init();
   }, [init]);
+
+  const handleSidebarResizeStart = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsResizingSidebar(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isResizingSidebar) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const originLeft = workspaceRef.current?.getBoundingClientRect().left ?? 0;
+      const next = Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, e.clientX - originLeft));
+      setSidebarWidth(next);
+    };
+    const handleMouseUp = () => setIsResizingSidebar(false);
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    const previousCursor = document.body.style.cursor;
+    const previousUserSelect = document.body.style.userSelect;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = previousCursor;
+      document.body.style.userSelect = previousUserSelect;
+    };
+  }, [isResizingSidebar]);
+
+  useEffect(() => {
+    window.localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(sidebarWidth));
+  }, [sidebarWidth]);
 
   return (
     <div className="h-screen w-screen flex flex-col bg-background text-zinc-100 overflow-hidden font-sans">
@@ -50,9 +100,25 @@ export const AppLayout: React.FC = () => {
       )}
 
       {/* Main Workspace */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div ref={workspaceRef} className="flex-1 flex overflow-hidden relative">
         {/* Left Navigation Sidebar */}
-        <Sidebar />
+        <Sidebar width={sidebarWidth} />
+
+        {/* Sidebar Resize Handle */}
+        <div
+          onMouseDown={handleSidebarResizeStart}
+          role="separator"
+          aria-orientation="vertical"
+          title="Drag to resize sidebar"
+          className="relative w-0 flex-shrink-0 z-10 cursor-col-resize group"
+        >
+          <div className="absolute inset-y-0 -left-1.5 w-3" />
+          <div
+            className={`absolute inset-y-0 left-0 w-px transition-colors ${
+              isResizingSidebar ? 'bg-indigo-500' : 'bg-transparent group-hover:bg-indigo-500'
+            }`}
+          />
+        </div>
 
         {/* Workspace Canvas / Center and Right Panels */}
         {!repoPath ? (
@@ -113,6 +179,7 @@ export const AppLayout: React.FC = () => {
       <NewBranchModal />
       <GitFlowModal />
       <MergeBranchModal />
+      <BranchCompareModal />
     </div>
   );
 };

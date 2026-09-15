@@ -81,6 +81,29 @@ export interface GitFileDiff {
   hunks: GitDiffHunk[];
 }
 
+export interface GitBranchCompareFile {
+  path: string;
+  oldPath?: string;
+  status: FileChangeStatus;
+  additions: number;
+  deletions: number;
+}
+
+export interface GitBranchDiffSummary {
+  baseBranch: string;
+  compareBranch: string;
+  aheadCommits: GitCommit[];
+  behindCommits: GitCommit[];
+  files: GitBranchCompareFile[];
+  stats: {
+    ahead: number;
+    behind: number;
+    filesChanged: number;
+    additions: number;
+    deletions: number;
+  };
+}
+
 export interface GitRemote {
   name: string;
   fetchUrl: string;
@@ -148,6 +171,8 @@ export interface GitApi {
   createBranch: (repoPath: string, branchName: string, startPoint?: string) => Promise<void>;
   deleteBranch: (repoPath: string, branchName: string, force?: boolean) => Promise<void>;
   mergeBranch: (repoPath: string, branchName: string, noFastForward?: boolean) => Promise<void>;
+  compareBranches: (repoPath: string, baseBranch: string, compareBranch: string) => Promise<GitBranchDiffSummary>;
+  getBranchFileDiff: (repoPath: string, baseBranch: string, compareBranch: string, filePath: string) => Promise<GitFileDiff>;
   
   // Git Flow
   getGitFlowConfig: (repoPath: string) => Promise<GitFlowConfig>;

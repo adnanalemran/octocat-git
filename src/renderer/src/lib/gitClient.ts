@@ -182,6 +182,25 @@ const mockApi: GitApi = {
   createBranch: async () => {},
   deleteBranch: async () => {},
   mergeBranch: async () => {},
+  compareBranches: async (_repoPath: string, baseBranch: string, compareBranch: string) => ({
+    baseBranch,
+    compareBranch,
+    aheadCommits: mockCommits.slice(0, 2),
+    behindCommits: mockCommits.slice(2, 3),
+    files: [
+      { path: 'src/payment/Stripe.ts', status: 'added', additions: 145, deletions: 0 },
+      { path: 'src/components/Booking.tsx', status: 'modified', additions: 32, deletions: 12 },
+      { path: 'src/config/gateway.json', status: 'deleted', additions: 0, deletions: 45 }
+    ],
+    stats: {
+      ahead: 2,
+      behind: 1,
+      filesChanged: 3,
+      additions: 177,
+      deletions: 57
+    }
+  }),
+  getBranchFileDiff: async () => mockSampleDiff,
   getGitFlowConfig: async () => ({
     isInitialized: true,
     masterBranch: 'main',

@@ -35,6 +35,10 @@ const api: GitApi = {
     ipcRenderer.invoke('git:deleteBranch', repoPath, branchName, force),
   mergeBranch: (repoPath: string, branchName: string, noFastForward?: boolean) =>
     ipcRenderer.invoke('git:mergeBranch', repoPath, branchName, noFastForward),
+  compareBranches: (repoPath: string, baseBranch: string, compareBranch: string) =>
+    ipcRenderer.invoke('git:compareBranches', repoPath, baseBranch, compareBranch),
+  getBranchFileDiff: (repoPath: string, baseBranch: string, compareBranch: string, filePath: string) =>
+    ipcRenderer.invoke('git:getBranchFileDiff', repoPath, baseBranch, compareBranch, filePath),
 
   // Git Flow
   getGitFlowConfig: (repoPath: string) => ipcRenderer.invoke('git:getGitFlowConfig', repoPath),

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   GitBranch as GitBranchIcon, 
   ChevronRight, 
@@ -17,13 +17,19 @@ import {
   Package,
   Flame,
   GitMerge,
+  GitCompare,
   Trash2,
+  Copy,
   Layers
 } from 'lucide-react';
 import { useGitStore } from '../../stores/useGitStore';
 import { GitBranch } from '@shared/types';
 
-export const Sidebar: React.FC = () => {
+interface SidebarProps {
+  width?: number;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ width = 260 }) => {
   const {
     branches,
     status,
@@ -34,8 +40,25 @@ export const Sidebar: React.FC = () => {
     setNewBranchModalOpen,
     setGitFlowModalOpen,
     setMergeModalOpen,
+    setCompareModalOpen,
     deleteBranch
   } = useGitStore();
+
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    branch: GitBranch;
+  } | null>(null);
+
+  useEffect(() => {
+    const handleClose = () => setContextMenu(null);
+    window.addEventListener('click', handleClose);
+    window.addEventListener('contextmenu', handleClose);
+    return () => {
+      window.removeEventListener('click', handleClose);
+      window.removeEventListener('contextmenu', handleClose);
+    };
+  }, []);
 
   const [coreOpen, setCoreOpen] = useState(true);
   const [featuresOpen, setFeaturesOpen] = useState(true);
@@ -81,6 +104,15 @@ export const Sidebar: React.FC = () => {
       <div
         key={branch.name}
         onClick={() => checkoutBranch(branch.name)}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setContextMenu({
+            x: Math.min(e.clientX, window.innerWidth - 220),
+            y: Math.min(e.clientY, window.innerHeight - 220),
+            branch
+          });
+        }}
         title={branch.lastCommitSubject || branch.name}
         className={`group flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer ${
           isCurrent
@@ -120,6 +152,16 @@ export const Sidebar: React.FC = () => {
 
           {/* Quick Hover Actions */}
           <div className="opacity-0 group-hover:opacity-100 flex items-center space-x-0.5 ml-1 transition-opacity">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setCompareModalOpen(true, undefined, branch.name);
+              }}
+              title={`Compare '${branch.name}' against base branch`}
+              className="p-1 rounded hover:bg-zinc-700 text-zinc-400 hover:text-indigo-300"
+            >
+              <GitCompare className="w-3 h-3" />
+            </button>
             {!isCurrent && (
               <button
                 onClick={(e) => {
@@ -153,7 +195,10 @@ export const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-64 h-full bg-panel border-r border-border flex flex-col select-none">
+    <aside 
+      style={{ width: `${width}px`, minWidth: `${width}px`, maxWidth: `${width}px` }} 
+      className="h-full bg-panel border-r border-border flex flex-col select-none flex-shrink-0 relative"
+    >
       {/* Top Workspace Switcher */}
       <div className="p-3 border-b border-border space-y-1">
         <button
@@ -186,6 +231,16 @@ export const Sidebar: React.FC = () => {
           <div className="flex items-center space-x-2">
             <GitBranchIcon className="w-3.5 h-3.5 text-indigo-400" />
             <span>History & Branches</span>
+          </div>
+        </button>
+
+        <button
+          onClick={() => setCompareModalOpen(true)}
+          className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200 transition-colors"
+        >
+          <div className="flex items-center space-x-2">
+            <GitCompare className="w-3.5 h-3.5 text-indigo-400" />
+            <span>Compare Branches</span>
           </div>
         </button>
       </div>

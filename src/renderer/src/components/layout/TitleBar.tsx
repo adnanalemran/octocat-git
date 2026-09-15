@@ -16,7 +16,8 @@ import {
   Search,
   Command,
   GitFork,
-  GitMerge
+  GitMerge,
+  GitCompare
 } from 'lucide-react';
 import { useGitStore } from '../../stores/useGitStore';
 import { gitClient, isElectron } from '../../lib/gitClient';
@@ -39,6 +40,7 @@ export const TitleBar: React.FC = () => {
     setNewBranchModalOpen,
     setGitFlowModalOpen,
     setMergeModalOpen,
+    setCompareModalOpen,
     setCommandPaletteOpen,
     isConsoleOpen,
     setConsoleOpen
@@ -164,22 +166,10 @@ export const TitleBar: React.FC = () => {
         </div>
       </div>
 
-      {/* Center: Command Palette Trigger & Sync Buttons */}
+      {/* Center: Remote Sync & Workflow Action Buttons */}
       <div className="flex items-center space-x-2 app-no-drag">
-        {/* Command Palette Trigger */}
-        <button
-          onClick={() => setCommandPaletteOpen(true)}
-          className="flex items-center space-x-2 px-3 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800/80 border border-border text-xs text-zinc-400 transition-colors"
-        >
-          <Search className="w-3.5 h-3.5 text-zinc-400" />
-          <span className="hidden md:inline">Command Palette</span>
-          <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
-            Ctrl+K
-          </kbd>
-        </button>
-
         {/* Quick Remote Sync Toolbar */}
-        <div className="flex items-center space-x-1 pl-2 border-l border-border">
+        <div className="flex items-center space-x-1">
           <button
             onClick={() => fetch()}
             disabled={isSyncing}
@@ -226,20 +216,32 @@ export const TitleBar: React.FC = () => {
           >
             <Plus className="w-3.5 h-3.5 text-indigo-400" />
           </button>
+        </div>
 
+        {/* Workflow Action Buttons: Merge, Compare, Git Flow */}
+        <div className="flex items-center space-x-1.5 pl-2 border-l border-border">
           <button
             onClick={() => setMergeModalOpen(true)}
             title="Merge branches"
-            className="flex items-center space-x-1 px-2 py-1 rounded hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors text-xs"
+            className="flex items-center space-x-1 px-2.5 py-1 rounded-md bg-zinc-800/80 hover:bg-zinc-800 border border-border text-zinc-200 hover:text-white transition-colors text-xs font-medium"
           >
             <GitMerge className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden xl:inline">Merge</span>
+            <span>Merge</span>
+          </button>
+
+          <button
+            onClick={() => setCompareModalOpen(true)}
+            title="Compare branches & inspect diffs"
+            className="flex items-center space-x-1 px-2.5 py-1 rounded-md bg-zinc-800/80 hover:bg-zinc-800 border border-border text-zinc-200 hover:text-white transition-colors text-xs font-medium"
+          >
+            <GitCompare className="w-3.5 h-3.5 text-indigo-400" />
+            <span>Compare</span>
           </button>
 
           <button
             onClick={() => setGitFlowModalOpen(true)}
             title="Git Flow Workflow Actions"
-            className="flex items-center space-x-1 px-2.5 py-1 rounded-md bg-indigo-600/90 hover:bg-indigo-600 text-white font-medium transition-all text-xs shadow-glow-sm ml-1"
+            className="flex items-center space-x-1.5 px-3 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition-all text-xs shadow-glow-sm"
           >
             <GitFork className="w-3.5 h-3.5 text-indigo-200" />
             <span>Git Flow</span>
