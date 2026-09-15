@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain } from 'electron';
 import * as path from 'path';
+import * as fs from 'fs';
 import { gitRunner } from './git/GitRunner';
 import { RepositoryService } from './git/RepositoryService';
 import { StatusParser } from './git/StatusParser';
@@ -13,7 +14,11 @@ import { BranchCompareService } from './git/BranchCompareService';
 let mainWindow: BrowserWindow | null = null;
 
 function createWindow(): void {
+  const iconPath = path.join(__dirname, '../../build/icon.ico');
+  const iconExists = fs.existsSync(iconPath);
+
   mainWindow = new BrowserWindow({
+    title: 'Octocat',
     width: 1400,
     height: 900,
     minWidth: 1000,
@@ -21,6 +26,7 @@ function createWindow(): void {
     frame: false,
     titleBarStyle: 'hidden',
     backgroundColor: '#ffffff',
+    icon: iconExists ? iconPath : undefined,
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.cjs'),
       sandbox: false,

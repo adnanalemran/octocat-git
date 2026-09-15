@@ -16,10 +16,12 @@ import {
   Search,
   Command,
   GitFork,
-  GitMerge
+  GitMerge,
+  GitCompare
 } from 'lucide-react';
 import { useGitStore } from '../../stores/useGitStore';
 import { gitClient, isElectron } from '../../lib/gitClient';
+import logoImg from '../../assets/logo.png';
 
 export const TitleBar: React.FC = () => {
   const {
@@ -39,6 +41,7 @@ export const TitleBar: React.FC = () => {
     setNewBranchModalOpen,
     setGitFlowModalOpen,
     setMergeModalOpen,
+    setCompareModalOpen,
     setCommandPaletteOpen,
     isConsoleOpen,
     setConsoleOpen
@@ -65,12 +68,10 @@ export const TitleBar: React.FC = () => {
     <header className="h-11 bg-white border-b border-zinc-200 flex items-center justify-between px-3 app-drag-region select-none relative z-50">
       {/* Left: Logo & Repository Switcher */}
       <div className="flex items-center space-x-3 app-no-drag">
-        {/* Brand Icon (Solid Monochrome, No Gradient) */}
+        {/* Brand Icon (Octocat Logo from image.png) */}
         <div className="flex items-center space-x-2 mr-1">
-          <div className="w-6 h-6 rounded bg-zinc-900 flex items-center justify-center">
-            <span className="font-bold text-[11px] tracking-tight text-white">GF</span>
-          </div>
-          <span className="font-semibold text-xs tracking-tight text-zinc-900 hidden sm:inline">GitFlow</span>
+          <img src={logoImg} alt="Octocat" className="w-5 h-5 object-contain rounded" />
+          <span className="font-semibold text-xs tracking-tight text-zinc-900 hidden sm:inline">Octocat</span>
         </div>
 
         {/* Active Repo Dropdown */}
@@ -232,6 +233,15 @@ export const TitleBar: React.FC = () => {
           >
             <GitMerge className="w-3.5 h-3.5 text-zinc-600" />
             <span className="hidden xl:inline">Merge</span>
+          </button>
+
+          <button
+            onClick={() => setCompareModalOpen(true)}
+            title="Compare branches & inspect diff"
+            className="flex items-center space-x-1 px-2 py-1 rounded hover:bg-zinc-100 text-zinc-700 hover:text-zinc-900 transition-colors text-xs"
+          >
+            <GitCompare className="w-3.5 h-3.5 text-purple-600" />
+            <span className="hidden xl:inline">Compare</span>
           </button>
 
           {/* Git Flow Trigger: Solid, clean, no gradients */}

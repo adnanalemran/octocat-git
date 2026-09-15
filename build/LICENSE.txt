@@ -1,0 +1,23 @@
+Octocat End User License Agreement (EULA)
+
+Copyright (c) 2026 Octocat Software. All rights reserved.
+
+IMPORTANT - READ CAREFULLY:
+This End User License Agreement ("Agreement") is a legal contract between you ("User" or "You") and Octocat Software ("Publisher") regarding the Octocat desktop Git client software application ("Software").
+
+1. GRANT OF LICENSE
+Subject to the terms of this Agreement, Octocat Software hereby grants you a personal, non-exclusive, non-transferable, and revocable license to install and use the Software on any compatible computer running Microsoft Windows 10, Windows 11, or newer operating systems.
+
+2. OWNERSHIP & INTELLECTUAL PROPERTY
+The Software, including its source code, design, logos, graphics, and documentation, is protected by copyright, trademark, and intellectual property laws. You may not reverse-engineer, decompile, or disassemble the Software, except to the extent permitted by applicable law.
+
+3. PRIVACY & LOCAL DATA INTEGRITY
+Octocat operates entirely locally on your machine. Your source code, commits, Git repositories, credentials, and authentication tokens are processed on your system and are never collected, transmitted, or stored on external servers without your explicit action.
+
+4. DISCLAIMER OF WARRANTIES
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE.
+
+5. TERMINATION
+This license is effective until terminated. You may terminate this Agreement at any time by uninstalling and deleting all copies of the Software.
+
+By clicking "I Agree" or proceeding with the installation, you acknowledge that you have read, understood, and agree to be bound by the terms and conditions of this Agreement.

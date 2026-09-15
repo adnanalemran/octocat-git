@@ -99,6 +99,15 @@ export const Sidebar: React.FC = () => {
       <div
         key={branch.name}
         onClick={() => checkoutBranch(branch.name)}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setContextMenu({
+            x: Math.min(e.clientX, window.innerWidth - 230),
+            y: Math.min(e.clientY, window.innerHeight - 230),
+            branch
+          });
+        }}
         title={branch.lastCommitSubject || branch.name}
         className={`group flex items-center justify-between px-2.5 py-1.5 rounded text-xs transition-colors cursor-pointer ${
           isCurrent
@@ -138,6 +147,17 @@ export const Sidebar: React.FC = () => {
 
           {/* Quick Hover Actions */}
           <div className="opacity-0 group-hover:opacity-100 flex items-center space-x-0.5 ml-1 transition-opacity">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                const targetBase = branch.name === masterName ? developName : masterName;
+                setCompareModalOpen(true, targetBase, branch.name);
+              }}
+              title={`Compare '${branch.name}' against '${branch.name === masterName ? developName : masterName}'`}
+              className="p-1 rounded hover:bg-zinc-200 text-zinc-500 hover:text-zinc-900"
+            >
+              <GitCompare className="w-3 h-3 text-purple-600" />
+            </button>
             {!isCurrent && (
               <button
                 onClick={(e) => {
@@ -209,7 +229,7 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Git Flow Quick Action Button (Flat, Minimalist, No Gradient) */}
-      <div className="px-3 pt-2.5">
+      <div className="px-3 pt-2.5 space-y-1.5">
         <button
           onClick={() => setGitFlowModalOpen(true)}
           className="w-full flex items-center justify-between px-2.5 py-1.5 rounded bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-medium text-zinc-800 transition-colors shadow-xs"
@@ -217,6 +237,17 @@ export const Sidebar: React.FC = () => {
           <div className="flex items-center space-x-2">
             <GitFork className="w-3.5 h-3.5 text-zinc-700" />
             <span>Git Flow Actions</span>
+          </div>
+          <ChevronRight className="w-3 h-3 text-zinc-400" />
+        </button>
+
+        <button
+          onClick={() => setCompareModalOpen(true)}
+          className="w-full flex items-center justify-between px-2.5 py-1.5 rounded bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-medium text-zinc-800 transition-colors shadow-xs"
+        >
+          <div className="flex items-center space-x-2">
+            <GitCompare className="w-3.5 h-3.5 text-purple-600" />
+            <span>Compare Branches</span>
           </div>
           <ChevronRight className="w-3 h-3 text-zinc-400" />
         </button>
@@ -427,6 +458,95 @@ export const Sidebar: React.FC = () => {
           Git Flow
         </button>
       </div>
+
+      {/* Branch Right-Click Context Menu */}
+      {contextMenu && (
+        <div
+          style={{ top: `${contextMenu.y}px`, left: `${contextMenu.x}px` }}
+          className="fixed z-50 w-56 bg-white border border-zinc-200 rounded-lg shadow-xl py-1 text-xs text-zinc-800 animate-in fade-in-50 zoom-in-95 select-none"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header with branch name */}
+          <div className="px-3 py-1.5 border-b border-zinc-100 flex items-center space-x-1.5 text-[11px] font-mono font-medium text-zinc-500 bg-zinc-50/70">
+            <GitBranchIcon className="w-3 h-3 text-zinc-400" />
+            <span className="truncate">{contextMenu.branch.name}</span>
+          </div>
+
+          <div className="py-1">
+            {/* 1. Compare Branches */}
+            <button
+              onClick={() => {
+                const targetBase = contextMenu.branch.name === masterName ? developName : masterName;
+                setCompareModalOpen(true, targetBase, contextMenu.branch.name);
+                setContextMenu(null);
+              }}
+              className="w-full px-3 py-1.5 flex items-center space-x-2 hover:bg-zinc-100 text-left transition-colors text-zinc-800"
+            >
+              <GitCompare className="w-3.5 h-3.5 text-purple-600" />
+              <span>Compare Branch...</span>
+            </button>
+
+            {/* 2. Merge Branch */}
+            {!contextMenu.branch.isCurrent && (
+              <button
+                onClick={() => {
+                  setMergeModalOpen(true, contextMenu.branch.name);
+                  setContextMenu(null);
+                }}
+                className="w-full px-3 py-1.5 flex items-center space-x-2 hover:bg-zinc-100 text-left transition-colors text-zinc-800"
+              >
+                <GitMerge className="w-3.5 h-3.5 text-blue-600" />
+                <span>Merge into '{status?.currentBranch || 'current'}'...</span>
+              </button>
+            )}
+
+            {/* 3. Checkout Branch */}
+            {!contextMenu.branch.isCurrent && (
+              <button
+                onClick={() => {
+                  checkoutBranch(contextMenu.branch.name);
+                  setContextMenu(null);
+                }}
+                className="w-full px-3 py-1.5 flex items-center space-x-2 hover:bg-zinc-100 text-left transition-colors text-zinc-800"
+              >
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Checkout '{contextMenu.branch.name}'</span>
+              </button>
+            )}
+
+            {/* 4. Copy Branch Name */}
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(contextMenu.branch.name);
+                setContextMenu(null);
+              }}
+              className="w-full px-3 py-1.5 flex items-center space-x-2 hover:bg-zinc-100 text-left transition-colors text-zinc-700"
+            >
+              <Copy className="w-3.5 h-3.5 text-zinc-400" />
+              <span>Copy Branch Name</span>
+            </button>
+          </div>
+
+          {/* 5. Delete Branch */}
+          {!contextMenu.branch.isCurrent && contextMenu.branch.name !== masterName && contextMenu.branch.name !== developName && (
+            <div className="pt-1 border-t border-zinc-100">
+              <button
+                onClick={() => {
+                  const bName = contextMenu.branch.name;
+                  setContextMenu(null);
+                  if (confirm(`Are you sure you want to delete branch '${bName}'?`)) {
+                    deleteBranch(bName);
+                  }
+                }}
+                className="w-full px-3 py-1.5 flex items-center space-x-2 hover:bg-rose-50 text-left transition-colors text-rose-600"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                <span>Delete Branch</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </aside>
   );
 };

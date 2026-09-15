@@ -13,7 +13,8 @@ import {
   Layers, 
   FileText,
   GitMerge,
-  GitFork
+  GitFork,
+  GitCompare
 } from 'lucide-react';
 import { useGitStore } from '../stores/useGitStore';
 import { gitClient } from '../lib/gitClient';
@@ -27,6 +28,7 @@ export const CommandPalette: React.FC = () => {
     setActiveView,
     setNewBranchModalOpen,
     setMergeModalOpen,
+    setCompareModalOpen,
     setGitFlowModalOpen,
     stageAll,
     unstageAll,
@@ -116,6 +118,13 @@ export const CommandPalette: React.FC = () => {
       category: 'Branches',
       icon: <GitMerge className="w-4 h-4 text-purple-600" />,
       action: () => setMergeModalOpen(true)
+    },
+    {
+      id: 'compare-branches',
+      title: 'Compare Branches (Diff & Commits)...',
+      category: 'Branches',
+      icon: <GitCompare className="w-4 h-4 text-purple-600" />,
+      action: () => setCompareModalOpen(true)
     },
     {
       id: 'git-flow',
