@@ -1,4 +1,15 @@
-import { GitApi, GitCommandLog, GitCommit, GitBranch, GitStatusSummary, GitFileDiff, GitRepositoryInfo, GitFileStatus } from '@shared/types';
+import { 
+  GitApi, 
+  GitCommandLog, 
+  GitCommit, 
+  GitBranch, 
+  GitStatusSummary, 
+  GitFileDiff, 
+  GitRepositoryInfo, 
+  GitFileStatus,
+  GitBranchCompareFile,
+  GitBranchDiffSummary
+} from '@shared/types';
 
 // Mock data generator for browser preview if running outside Electron
 const mockStatus: GitStatusSummary = {
@@ -243,6 +254,82 @@ const mockApi: GitApi = {
     const idx = mockBranches.findIndex(b => b.name === branchName);
     if (idx !== -1) mockBranches.splice(idx, 1);
     mockStatus.currentBranch = current;
+  },
+  compareBranches: async (_repoPath, baseBranch, compareBranch) => {
+    const isReverse = baseBranch.includes('feature') || baseBranch.includes('develop');
+    const ahead = mockCommits.slice(0, 2);
+    const behind = mockCommits.slice(2, 3);
+    const mockFiles: GitBranchCompareFile[] = [
+      {
+        path: 'src/renderer/src/features/diff/DiffViewer.tsx',
+        status: 'modified',
+        isStaged: false,
+        additions: 42,
+        deletions: 12
+      },
+      {
+        path: 'src/main/git/BranchCompareService.ts',
+        status: 'added',
+        isStaged: false,
+        additions: 180,
+        deletions: 0
+      },
+      {
+        path: 'src/renderer/src/components/BranchCompareModal.tsx',
+        status: 'added',
+        isStaged: false,
+        additions: 320,
+        deletions: 0
+      },
+      {
+        path: 'legacy-utils.ts',
+        status: 'deleted',
+        isStaged: false,
+        additions: 0,
+        deletions: 65
+      }
+    ];
+    return {
+      baseBranch,
+      compareBranch,
+      aheadCommits: isReverse ? behind : ahead,
+      behindCommits: isReverse ? ahead : behind,
+      files: mockFiles,
+      stats: {
+        aheadCount: (isReverse ? behind : ahead).length,
+        behindCount: (isReverse ? ahead : behind).length,
+        filesCount: mockFiles.length,
+        additions: 542,
+        deletions: 77
+      }
+    };
+  },
+  getBranchFileDiff: async (_repoPath, baseBranch, compareBranch, filePath) => {
+    return {
+      filePath,
+      isBinary: false,
+      additions: 4,
+      deletions: 2,
+      hunks: [
+        {
+          header: `@@ -12,6 +12,8 @@ compare ${compareBranch} against ${baseBranch}`,
+          oldStart: 12,
+          oldLines: 6,
+          newStart: 12,
+          newLines: 8,
+          lines: [
+            { type: 'context', content: 'export interface BranchCompareOptions {', oldLineNumber: 12, newLineNumber: 12 },
+            { type: 'delete', content: '-  mode: "default";', oldLineNumber: 13 },
+            { type: 'add', content: '+  mode: "detailed-diff";', newLineNumber: 13 },
+            { type: 'add', content: '+  includeFileStats: true;', newLineNumber: 14 },
+            { type: 'context', content: '  swapDirectionAllowed: true;', oldLineNumber: 14, newLineNumber: 15 },
+            { type: 'delete', content: '-  timeoutMs: 5000;', oldLineNumber: 15 },
+            { type: 'add', content: '+  timeoutMs: 15000;', newLineNumber: 16 },
+            { type: 'context', content: '}', oldLineNumber: 16, newLineNumber: 17 }
+          ]
+        }
+      ]
+    };
   },
   fetch: async () => {},
   pull: async () => {},

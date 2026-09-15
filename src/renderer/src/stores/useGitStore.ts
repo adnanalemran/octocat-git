@@ -8,7 +8,9 @@ import {
   GitRepositoryInfo, 
   GitStatusSummary,
   GitFlowConfig,
-  GitFlowType
+  GitFlowType,
+  GitBranchCompareFile,
+  GitBranchDiffSummary
 } from '@shared/types';
 import { gitClient } from '../lib/gitClient';
 
@@ -45,6 +47,16 @@ interface GitState {
   searchQuery: string;
   logs: GitCommandLog[];
 
+  // Branch Compare
+  isCompareModalOpen: boolean;
+  compareBaseBranch: string;
+  compareSourceBranch: string;
+  compareSummary: GitBranchDiffSummary | null;
+  selectedCompareFile: GitBranchCompareFile | null;
+  compareFileDiff: GitFileDiff | null;
+  isComparing: boolean;
+  compareError: string | null;
+
   // Actions
   init: () => Promise<void>;
   openRepoDialog: () => Promise<void>;
@@ -76,6 +88,13 @@ interface GitState {
   fetch: () => Promise<void>;
   pull: () => Promise<void>;
   push: () => Promise<void>;
+
+  // Branch Compare actions
+  setCompareModalOpen: (open: boolean, baseBranch?: string, compareBranch?: string) => void;
+  setCompareBranches: (baseBranch: string, compareBranch: string) => void;
+  swapCompareBranches: () => void;
+  loadBranchComparison: (base?: string, compare?: string) => Promise<void>;
+  selectCompareFile: (file: GitBranchCompareFile, base?: string, compare?: string) => Promise<void>;
 
   // Git Flow
   initGitFlow: (config: Partial<GitFlowConfig>) => Promise<void>;
@@ -120,6 +139,16 @@ export const useGitStore = create<GitState>((set, get) => ({
   isConsoleOpen: false,
   searchQuery: '',
   logs: [],
+
+  // Branch Compare initial state
+  isCompareModalOpen: false,
+  compareBaseBranch: 'main',
+  compareSourceBranch: 'develop',
+  compareSummary: null,
+  selectedCompareFile: null,
+  compareFileDiff: null,
+  isComparing: false,
+  compareError: null,
 
   init: async () => {
     // Listen for Git command logs
@@ -483,5 +512,80 @@ export const useGitStore = create<GitState>((set, get) => ({
     set({ isMergeModalOpen, targetMergeBranch }),
   setConsoleOpen: (isConsoleOpen) => set({ isConsoleOpen }),
   addLog: (log) => set((state) => ({ logs: [log, ...state.logs.slice(0, 99)] })),
-  clearError: () => set({ error: null })
+  clearError: () => set({ error: null }),
+
+  // Branch Compare actions
+  setCompareModalOpen: (isCompareModalOpen, baseBranch, compareBranch) => {
+    const { branches, status, compareBaseBranch, compareSourceBranch } = get();
+    const current = status?.currentBranch || 'main';
+    const local = branches.filter(b => !b.isRemote).map(b => b.name);
+    
+    const resolvedBase = baseBranch || compareBaseBranch || (local.includes('main') ? 'main' : local[0] || 'main');
+    const resolvedCompare = compareBranch || (current !== resolvedBase ? current : compareSourceBranch || local.find(b => b !== resolvedBase) || current);
+
+    set({ 
+      isCompareModalOpen, 
+      compareBaseBranch: resolvedBase, 
+      compareSourceBranch: resolvedCompare,
+      compareError: null 
+    });
+
+    if (isCompareModalOpen) {
+      get().loadBranchComparison(resolvedBase, resolvedCompare);
+    }
+  },
+
+  setCompareBranches: (compareBaseBranch, compareSourceBranch) => {
+    set({ compareBaseBranch, compareSourceBranch });
+    get().loadBranchComparison(compareBaseBranch, compareSourceBranch);
+  },
+
+  swapCompareBranches: () => {
+    const { compareBaseBranch, compareSourceBranch } = get();
+    set({ compareBaseBranch: compareSourceBranch, compareSourceBranch: compareBaseBranch });
+    get().loadBranchComparison(compareSourceBranch, compareBaseBranch);
+  },
+
+  loadBranchComparison: async (base?: string, compare?: string) => {
+    const { repoPath, compareBaseBranch, compareSourceBranch } = get();
+    if (!repoPath) return;
+
+    const targetBase = base || compareBaseBranch;
+    const targetCompare = compare || compareSourceBranch;
+
+    if (!targetBase || !targetCompare) return;
+
+    set({ isComparing: true, compareError: null });
+    try {
+      const summary = await gitClient.compareBranches(repoPath, targetBase, targetCompare);
+      set({ 
+        compareSummary: summary, 
+        isComparing: false,
+        selectedCompareFile: summary.files[0] || null,
+        compareFileDiff: null 
+      });
+
+      if (summary.files[0]) {
+        get().selectCompareFile(summary.files[0], targetBase, targetCompare);
+      }
+    } catch (err: any) {
+      set({ isComparing: false, compareError: err.message || 'Failed to compare branches' });
+    }
+  },
+
+  selectCompareFile: async (file: GitBranchCompareFile, base?: string, compare?: string) => {
+    const { repoPath, compareBaseBranch, compareSourceBranch } = get();
+    if (!repoPath) return;
+
+    const targetBase = base || compareBaseBranch;
+    const targetCompare = compare || compareSourceBranch;
+
+    set({ selectedCompareFile: file });
+    try {
+      const diff = await gitClient.getBranchFileDiff(repoPath, targetBase, targetCompare, file.path);
+      set({ compareFileDiff: diff });
+    } catch (err: any) {
+      console.error('Failed to load branch file diff:', err);
+    }
+  }
 }));

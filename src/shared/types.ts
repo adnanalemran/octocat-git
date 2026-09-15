@@ -149,6 +149,10 @@ export interface GitApi {
   deleteBranch: (repoPath: string, branchName: string, force?: boolean) => Promise<void>;
   mergeBranch: (repoPath: string, branchName: string, noFastForward?: boolean, message?: string) => Promise<void>;
   
+  // Branch Compare
+  compareBranches: (repoPath: string, baseBranch: string, compareBranch: string) => Promise<GitBranchDiffSummary>;
+  getBranchFileDiff: (repoPath: string, baseBranch: string, compareBranch: string, filePath: string) => Promise<GitFileDiff>;
+
   // Git Flow
   getGitFlowConfig: (repoPath: string) => Promise<GitFlowConfig>;
   initGitFlow: (repoPath: string, config: Partial<GitFlowConfig>) => Promise<void>;
@@ -169,6 +173,26 @@ export interface GitApi {
   
   // Logs & Events
   onGitCommandLogged: (callback: (log: GitCommandLog) => void) => () => void;
+}
+
+export interface GitBranchCompareFile extends GitFileStatus {
+  additions: number;
+  deletions: number;
+}
+
+export interface GitBranchDiffSummary {
+  baseBranch: string;
+  compareBranch: string;
+  aheadCommits: GitCommit[];
+  behindCommits: GitCommit[];
+  files: GitBranchCompareFile[];
+  stats: {
+    aheadCount: number;
+    behindCount: number;
+    filesCount: number;
+    additions: number;
+    deletions: number;
+  };
 }
 
 declare global {

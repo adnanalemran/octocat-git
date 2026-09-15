@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   GitBranch as GitBranchIcon, 
   ChevronRight, 
@@ -17,6 +17,8 @@ import {
   Package,
   Flame,
   GitMerge,
+  GitCompare,
+  Copy,
   Trash2
 } from 'lucide-react';
 import { useGitStore } from '../../stores/useGitStore';
@@ -33,8 +35,25 @@ export const Sidebar: React.FC = () => {
     setNewBranchModalOpen,
     setGitFlowModalOpen,
     setMergeModalOpen,
+    setCompareModalOpen,
     deleteBranch
   } = useGitStore();
+
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    branch: GitBranch;
+  } | null>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = () => setContextMenu(null);
+    window.addEventListener('click', handleOutsideClick);
+    window.addEventListener('contextmenu', handleOutsideClick);
+    return () => {
+      window.removeEventListener('click', handleOutsideClick);
+      window.removeEventListener('contextmenu', handleOutsideClick);
+    };
+  }, []);
 
   const [coreOpen, setCoreOpen] = useState(true);
   const [featuresOpen, setFeaturesOpen] = useState(true);

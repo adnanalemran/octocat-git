@@ -8,6 +8,7 @@ import { DiffParser } from './git/DiffParser';
 import { BranchParser } from './git/BranchParser';
 import { ActionService } from './git/ActionService';
 import { GitFlowService } from './git/GitFlowService';
+import { BranchCompareService } from './git/BranchCompareService';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -142,6 +143,15 @@ ipcMain.handle('git:deleteBranch', async (_, repoPath: string, branchName: strin
 
 ipcMain.handle('git:mergeBranch', async (_, repoPath: string, branchName: string, noFastForward?: boolean, message?: string) => {
   return BranchParser.merge(repoPath, branchName, noFastForward, message);
+});
+
+// Branch Compare handlers
+ipcMain.handle('git:compareBranches', async (_, repoPath: string, baseBranch: string, compareBranch: string) => {
+  return BranchCompareService.compareBranches(repoPath, baseBranch, compareBranch);
+});
+
+ipcMain.handle('git:getBranchFileDiff', async (_, repoPath: string, baseBranch: string, compareBranch: string, filePath: string) => {
+  return BranchCompareService.getBranchFileDiff(repoPath, baseBranch, compareBranch, filePath);
 });
 
 // Git Flow handlers
