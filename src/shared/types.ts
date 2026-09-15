@@ -176,3 +176,4 @@ declare global {
     gitAPI: GitApi;
   }
 }
+// Payment Gateway
