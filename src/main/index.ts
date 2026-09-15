@@ -19,7 +19,7 @@ function createWindow(): void {
     minHeight: 650,
     frame: false,
     titleBarStyle: 'hidden',
-    backgroundColor: '#090a0f',
+    backgroundColor: '#ffffff',
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.cjs'),
       sandbox: false,

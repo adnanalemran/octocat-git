@@ -13,16 +13,16 @@ import {
 import { useGitStore } from '../../stores/useGitStore';
 import { GitCommit } from '@shared/types';
 
-// Palette for branch ribbons in Linear / Vercel style
+// High-contrast clean palette for branch ribbons on white background
 const LANE_COLORS = [
-  '#6366f1', // Indigo
-  '#06b6d4', // Cyan
-  '#10b981', // Emerald
-  '#f59e0b', // Amber
-  '#f43f5e', // Rose
-  '#a855f7', // Purple
-  '#14b8a6', // Teal
-  '#f97316'  // Orange
+  '#2563eb', // Blue
+  '#059669', // Emerald
+  '#7c3aed', // Purple
+  '#d97706', // Amber
+  '#dc2626', // Red
+  '#0891b2', // Cyan
+  '#475569', // Slate
+  '#ea580c'  // Orange
 ];
 
 export const CommitGraph: React.FC = () => {
@@ -51,34 +51,34 @@ export const CommitGraph: React.FC = () => {
   const ROW_HEIGHT = 44;
 
   return (
-    <div className="flex-1 h-full flex flex-col bg-background overflow-hidden">
+    <div className="flex-1 h-full flex flex-col bg-white overflow-hidden">
       {/* Graph Toolbar */}
-      <div className="h-10 px-4 border-b border-border flex items-center justify-between bg-panel/50 backdrop-blur-md select-none">
+      <div className="h-10 px-4 border-b border-zinc-200 flex items-center justify-between bg-[#fafafa] select-none">
         <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-1.5 text-xs font-semibold text-zinc-300">
-            <GitCommitIcon className="w-4 h-4 text-indigo-400" />
+          <div className="flex items-center space-x-1.5 text-xs font-semibold text-zinc-800">
+            <GitCommitIcon className="w-4 h-4 text-zinc-600" />
             <span>Commits ({filteredCommits.length})</span>
           </div>
         </div>
 
         {/* Commit Search */}
         <div className="relative w-64">
-          <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-2" />
+          <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2" />
           <input
             type="text"
             placeholder="Search commits, authors, hashes..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1 bg-zinc-900 border border-border rounded-md text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-indigo-500 transition-colors"
+            className="w-full pl-8 pr-3 py-1 bg-white border border-zinc-200 rounded-md text-xs text-zinc-800 placeholder-zinc-400 focus:outline-none focus:border-zinc-400 transition-colors"
           />
         </div>
       </div>
 
       {/* Commit List & Topological Graph Table */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto bg-white">
         {filteredCommits.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-zinc-500 text-xs">
-            <GitCommitIcon className="w-8 h-8 text-zinc-600 mb-2 stroke-[1.5]" />
+          <div className="h-full flex flex-col items-center justify-center text-zinc-400 text-xs">
+            <GitCommitIcon className="w-8 h-8 text-zinc-300 mb-2 stroke-[1.5]" />
             <p>No commits found matching the filter</p>
           </div>
         ) : (
@@ -112,7 +112,7 @@ export const CommitGraph: React.FC = () => {
                     fill="none"
                     stroke={lane === parentLane ? laneColor : parentLaneColor}
                     strokeWidth="2"
-                    strokeOpacity="0.75"
+                    strokeOpacity="0.85"
                   />
                 );
               });
@@ -121,15 +121,15 @@ export const CommitGraph: React.FC = () => {
                 <div
                   key={commit.hash}
                   onClick={() => selectCommit(commit)}
-                  className={`group relative flex items-center h-[44px] px-3 border-b border-border/40 cursor-pointer transition-colors ${
+                  className={`group relative flex items-center h-[44px] px-3 border-b border-zinc-100 cursor-pointer transition-colors ${
                     isSelected
-                      ? 'bg-indigo-950/40 text-white'
-                      : 'hover:bg-zinc-900/60 text-zinc-300'
+                      ? 'bg-zinc-100 text-zinc-900'
+                      : 'hover:bg-zinc-50/80 text-zinc-800'
                   }`}
                 >
                   {/* Active selection bar */}
                   {isSelected && (
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500 shadow-glow" />
+                    <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-zinc-900" />
                   )}
 
                   {/* SVG Graph Lane Column */}
@@ -143,7 +143,7 @@ export const CommitGraph: React.FC = () => {
                         y2={ROW_HEIGHT}
                         stroke={laneColor}
                         strokeWidth="2"
-                        strokeOpacity="0.4"
+                        strokeOpacity="0.45"
                       />
 
                       {/* Parent curves */}
@@ -155,11 +155,11 @@ export const CommitGraph: React.FC = () => {
                         cy={ROW_HEIGHT / 2}
                         r={isMerge ? 5.5 : 4.5}
                         fill={laneColor}
-                        stroke="#090a0f"
+                        stroke="#ffffff"
                         strokeWidth="2"
                       />
 
-                      {/* Pulse ring on selected */}
+                      {/* Ring on selected */}
                       {isSelected && (
                         <circle
                           cx={14 + lane * LANE_WIDTH}
@@ -168,7 +168,7 @@ export const CommitGraph: React.FC = () => {
                           fill="none"
                           stroke={laneColor}
                           strokeWidth="1.5"
-                          opacity="0.8"
+                          opacity="0.9"
                         />
                       )}
                     </svg>
@@ -189,21 +189,21 @@ export const CommitGraph: React.FC = () => {
                         const isRelease = ref.name.startsWith('release/');
                         const isHotfix = ref.name.startsWith('hotfix/');
 
-                        let badgeStyle = 'bg-indigo-950/80 text-indigo-300 border-indigo-700/80';
+                        let badgeStyle = 'bg-zinc-100 text-zinc-700 border-zinc-200';
                         if (isTag) {
-                          badgeStyle = 'bg-amber-950/60 text-amber-300 border-amber-800/80';
+                          badgeStyle = 'bg-amber-50 text-amber-800 border-amber-200';
                         } else if (isRemote) {
-                          badgeStyle = 'bg-zinc-800 text-zinc-300 border-zinc-700';
+                          badgeStyle = 'bg-zinc-100 text-zinc-600 border-zinc-200';
                         } else if (isMain) {
-                          badgeStyle = 'bg-emerald-950/90 text-emerald-300 border-emerald-700/80 font-bold';
+                          badgeStyle = 'bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold';
                         } else if (isDevelop) {
-                          badgeStyle = 'bg-indigo-950/90 text-indigo-300 border-indigo-700/80 font-bold';
+                          badgeStyle = 'bg-blue-50 text-blue-800 border-blue-200 font-semibold';
                         } else if (isFeature) {
-                          badgeStyle = 'bg-purple-950/90 text-purple-300 border-purple-700/80';
+                          badgeStyle = 'bg-purple-50 text-purple-800 border-purple-200';
                         } else if (isRelease) {
-                          badgeStyle = 'bg-amber-950/90 text-amber-300 border-amber-700/80';
+                          badgeStyle = 'bg-amber-50 text-amber-900 border-amber-200';
                         } else if (isHotfix) {
-                          badgeStyle = 'bg-rose-950/90 text-rose-300 border-rose-700/80 font-semibold';
+                          badgeStyle = 'bg-rose-50 text-rose-800 border-rose-200 font-semibold';
                         }
 
                         return (
@@ -217,20 +217,20 @@ export const CommitGraph: React.FC = () => {
                         );
                       })}
 
-                      <span className="text-xs font-normal truncate group-hover:text-zinc-100">
+                      <span className="text-xs font-normal text-zinc-900 truncate">
                         {commit.subject}
                       </span>
                     </div>
 
                     {/* Author, Time & Hash */}
-                    <div className="flex items-center space-x-4 flex-shrink-0 text-xs text-zinc-400">
+                    <div className="flex items-center space-x-4 flex-shrink-0 text-xs text-zinc-500">
                       {/* Author */}
-                      <span className="hidden md:inline-block max-w-[130px] truncate text-zinc-400 group-hover:text-zinc-300">
+                      <span className="hidden md:inline-block max-w-[130px] truncate text-zinc-600 group-hover:text-zinc-900">
                         {commit.author}
                       </span>
 
                       {/* Relative Date */}
-                      <span className="w-20 text-right text-[11px] text-zinc-500 font-normal">
+                      <span className="w-20 text-right text-[11px] text-zinc-400 font-normal">
                         {commit.relativeDate}
                       </span>
 
@@ -238,11 +238,11 @@ export const CommitGraph: React.FC = () => {
                       <button
                         onClick={(e) => handleCopyHash(commit.hash, e)}
                         title="Copy full SHA"
-                        className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-zinc-900/80 hover:bg-zinc-800 border border-border text-[11px] font-mono text-zinc-400 hover:text-zinc-200 transition-colors"
+                        className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-white hover:bg-zinc-100 border border-zinc-200 text-[11px] font-mono text-zinc-600 hover:text-zinc-900 transition-colors"
                       >
                         <span>{commit.shortHash}</span>
                         {copiedHash === commit.hash ? (
-                          <Check className="w-2.5 h-2.5 text-emerald-400" />
+                          <Check className="w-2.5 h-2.5 text-emerald-600" />
                         ) : (
                           <Copy className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                         )}

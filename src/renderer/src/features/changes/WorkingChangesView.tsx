@@ -37,17 +37,17 @@ export const WorkingChangesView: React.FC = () => {
     switch (file.status) {
       case 'added':
       case 'untracked':
-        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-emerald-950 text-emerald-400 border border-emerald-800">A</span>;
+        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-emerald-100 text-emerald-800 border border-emerald-300">A</span>;
       case 'deleted':
-        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-rose-950 text-rose-400 border border-rose-800">D</span>;
+        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-rose-100 text-rose-800 border border-rose-300">D</span>;
       case 'modified':
-        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-amber-950 text-amber-400 border border-amber-800">M</span>;
+        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-amber-100 text-amber-900 border border-amber-300">M</span>;
       case 'renamed':
-        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-sky-950 text-sky-400 border border-sky-800">R</span>;
+        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-sky-100 text-sky-800 border border-sky-300">R</span>;
       case 'conflicted':
-        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-purple-950 text-purple-400 border border-purple-800">!</span>;
+        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-purple-100 text-purple-800 border border-purple-300">!</span>;
       default:
-        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-zinc-800 text-zinc-400">M</span>;
+        return <span className="w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-zinc-100 text-zinc-700 border border-zinc-200">M</span>;
     }
   };
 
@@ -63,14 +63,14 @@ export const WorkingChangesView: React.FC = () => {
         onClick={() => selectFile(file, isStaged)}
         className={`group flex items-center justify-between px-3 py-1.5 rounded-md cursor-pointer text-xs transition-colors ${
           isSelected
-            ? 'bg-indigo-950/50 text-white font-medium'
-            : 'hover:bg-zinc-800/50 text-zinc-300'
+            ? 'bg-zinc-100 text-zinc-900 font-medium'
+            : 'hover:bg-zinc-50 text-zinc-800'
         }`}
       >
         <div className="flex items-center space-x-2 min-w-0 pr-2">
           {getStatusBadge(file)}
           <span className="truncate">{fileName}</span>
-          {dirPath && <span className="text-[11px] text-zinc-500 truncate">{dirPath}</span>}
+          {dirPath && <span className="text-[11px] text-zinc-400 truncate">{dirPath}</span>}
         </div>
 
         {/* Action icons on hover */}
@@ -82,9 +82,9 @@ export const WorkingChangesView: React.FC = () => {
                 unstageFile(file);
               }}
               title="Unstage file"
-              className="p-1 rounded hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 transition-colors"
+              className="p-1 rounded hover:bg-zinc-200 text-zinc-500 hover:text-zinc-800 transition-colors"
             >
-              <Minus className="w-3.5 h-3.5 text-zinc-300" />
+              <Minus className="w-3.5 h-3.5" />
             </button>
           ) : (
             <>
@@ -96,9 +96,9 @@ export const WorkingChangesView: React.FC = () => {
                   }
                 }}
                 title="Discard changes"
-                className="p-1 rounded hover:bg-rose-950 text-zinc-400 hover:text-rose-300 transition-colors"
+                className="p-1 rounded hover:bg-rose-50 text-zinc-400 hover:text-rose-700 transition-colors"
               >
-                <RotateCcw className="w-3 h-3 text-rose-400" />
+                <RotateCcw className="w-3 h-3 text-rose-600" />
               </button>
               <button
                 onClick={(e) => {
@@ -106,9 +106,9 @@ export const WorkingChangesView: React.FC = () => {
                   stageFile(file);
                 }}
                 title="Stage file"
-                className="p-1 rounded hover:bg-emerald-950 text-zinc-400 hover:text-emerald-300 transition-colors"
+                className="p-1 rounded hover:bg-emerald-50 text-zinc-400 hover:text-emerald-700 transition-colors"
               >
-                <Plus className="w-3.5 h-3.5 text-emerald-400" />
+                <Plus className="w-3.5 h-3.5 text-emerald-600" />
               </button>
             </>
           )}
@@ -118,15 +118,15 @@ export const WorkingChangesView: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 h-full flex flex-col bg-background overflow-hidden">
+    <div className="flex-1 h-full flex flex-col bg-white overflow-hidden">
       {/* Changes list area */}
       <div className="flex-1 overflow-y-auto p-3 space-y-4">
         {/* STAGED SECTION */}
         <div>
-          <div className="flex items-center justify-between px-2 py-1 text-xs font-semibold text-zinc-300 select-none">
+          <div className="flex items-center justify-between px-2 py-1 text-xs font-semibold text-zinc-700 select-none">
             <button
               onClick={() => setStagedOpen(!stagedOpen)}
-              className="flex items-center space-x-1.5 hover:text-white transition-colors"
+              className="flex items-center space-x-1.5 hover:text-zinc-900 transition-colors"
             >
               {stagedOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
               <span>Staged Changes ({staged.length})</span>
@@ -135,7 +135,7 @@ export const WorkingChangesView: React.FC = () => {
             {staged.length > 0 && (
               <button
                 onClick={() => unstageAll()}
-                className="text-[11px] text-zinc-400 hover:text-zinc-200 font-medium px-2 py-0.5 rounded hover:bg-zinc-800 transition-colors"
+                className="text-[11px] text-zinc-500 hover:text-zinc-800 font-medium px-2 py-0.5 rounded hover:bg-zinc-100 transition-colors"
               >
                 Unstage All
               </button>
@@ -145,7 +145,7 @@ export const WorkingChangesView: React.FC = () => {
           {stagedOpen && (
             <div className="mt-1 space-y-0.5">
               {staged.length === 0 ? (
-                <div className="px-3 py-2 text-[11px] text-zinc-500 italic">
+                <div className="px-3 py-2 text-[11px] text-zinc-400 italic">
                   No staged files
                 </div>
               ) : (
@@ -157,10 +157,10 @@ export const WorkingChangesView: React.FC = () => {
 
         {/* UNSTAGED / UNTRACKED SECTION */}
         <div>
-          <div className="flex items-center justify-between px-2 py-1 text-xs font-semibold text-zinc-300 select-none">
+          <div className="flex items-center justify-between px-2 py-1 text-xs font-semibold text-zinc-700 select-none">
             <button
               onClick={() => setUnstagedOpen(!unstagedOpen)}
-              className="flex items-center space-x-1.5 hover:text-white transition-colors"
+              className="flex items-center space-x-1.5 hover:text-zinc-900 transition-colors"
             >
               {unstagedOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
               <span>Changes ({unstaged.length})</span>
@@ -169,7 +169,7 @@ export const WorkingChangesView: React.FC = () => {
             {unstaged.length > 0 && (
               <button
                 onClick={() => stageAll()}
-                className="text-[11px] text-indigo-400 hover:text-indigo-300 font-medium px-2 py-0.5 rounded hover:bg-indigo-950/40 transition-colors"
+                className="text-[11px] text-blue-600 hover:text-blue-700 font-medium px-2 py-0.5 rounded hover:bg-blue-50 transition-colors"
               >
                 Stage All
               </button>
@@ -179,7 +179,7 @@ export const WorkingChangesView: React.FC = () => {
           {unstagedOpen && (
             <div className="mt-1 space-y-0.5">
               {unstaged.length === 0 ? (
-                <div className="px-3 py-2 text-[11px] text-zinc-500 italic">
+                <div className="px-3 py-2 text-[11px] text-zinc-400 italic">
                   Working tree clean
                 </div>
               ) : (

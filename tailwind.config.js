@@ -4,36 +4,30 @@ export default {
     "./index.html",
     "./src/renderer/src/**/*.{js,ts,jsx,tsx}"
   ],
-  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        background: '#090a0f',
-        panel: '#10121a',
-        'panel-subtle': '#141724',
-        border: '#232738',
-        'border-subtle': '#1a1d2d',
+        background: '#ffffff',
+        panel: '#fafafa',
+        'panel-subtle': '#f4f4f5',
+        border: '#e4e4e7',
+        'border-subtle': '#f4f4f5',
         accent: {
-          DEFAULT: '#6366f1',
-          hover: '#4f46e5',
-          light: '#818cf8',
-          glow: 'rgba(99, 102, 241, 0.15)'
+          DEFAULT: '#18181b',
+          hover: '#27272a',
+          light: '#3f3f46'
         },
         git: {
-          added: '#10b981',
-          modified: '#f59e0b',
-          deleted: '#f43f5e',
-          untracked: '#a855f7',
-          staged: '#38bdf8'
+          added: '#059669',
+          modified: '#d97706',
+          deleted: '#e11d48',
+          untracked: '#7c3aed',
+          staged: '#2563eb'
         }
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'Menlo', 'Consolas', 'monospace']
-      },
-      boxShadow: {
-        glow: '0 0 20px -5px rgba(99, 102, 241, 0.25)',
-        'glow-sm': '0 0 10px -2px rgba(99, 102, 241, 0.2)'
       }
     }
   },
