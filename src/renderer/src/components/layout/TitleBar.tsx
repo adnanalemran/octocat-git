@@ -168,10 +168,10 @@ export const TitleBar: React.FC = () => {
         {/* Command Palette Trigger */}
         <button
           onClick={() => setCommandPaletteOpen(true)}
+          title="Search commands (Ctrl+K)"
           className="flex items-center space-x-2 px-3 py-1 rounded bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-xs text-zinc-600 transition-colors"
         >
           <Search className="w-3.5 h-3.5 text-zinc-400" />
-          <span className="hidden md:inline text-zinc-600">Search commands</span>
           <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-white text-zinc-500 border border-zinc-200 font-mono">
             Ctrl+K
           </kbd>

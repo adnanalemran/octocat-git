@@ -42,14 +42,6 @@ interface GitState {
   isGitFlowModalOpen: boolean;
   isMergeModalOpen: boolean;
   targetMergeBranch: string | null;
-  isCompareModalOpen: boolean;
-  compareBaseBranch: string;
-  compareSourceBranch: string;
-  compareSummary: GitBranchDiffSummary | null;
-  selectedCompareFile: GitBranchCompareFile | null;
-  compareFileDiff: GitFileDiff | null;
-  isComparing: boolean;
-  compareError: string | null;
   gitFlowConfig: GitFlowConfig | null;
   isConsoleOpen: boolean;
   searchQuery: string;
@@ -114,11 +106,6 @@ interface GitState {
   setNewBranchModalOpen: (open: boolean) => void;
   setGitFlowModalOpen: (open: boolean) => void;
   setMergeModalOpen: (open: boolean, branchName?: string | null) => void;
-  setCompareModalOpen: (open: boolean, baseBranch?: string, compareBranch?: string) => void;
-  setCompareBranches: (baseBranch: string, compareBranch: string) => void;
-  swapCompareBranches: () => void;
-  loadBranchComparison: () => Promise<void>;
-  selectCompareFile: (file: GitBranchCompareFile | null) => Promise<void>;
   setConsoleOpen: (open: boolean) => void;
   addLog: (log: GitCommandLog) => void;
   clearError: () => void;
@@ -148,14 +135,6 @@ export const useGitStore = create<GitState>((set, get) => ({
   isGitFlowModalOpen: false,
   isMergeModalOpen: false,
   targetMergeBranch: null,
-  isCompareModalOpen: false,
-  compareBaseBranch: '',
-  compareSourceBranch: '',
-  compareSummary: null,
-  selectedCompareFile: null,
-  compareFileDiff: null,
-  isComparing: false,
-  compareError: null,
   gitFlowConfig: null,
   isConsoleOpen: false,
   searchQuery: '',
@@ -529,80 +508,8 @@ export const useGitStore = create<GitState>((set, get) => ({
   setCommandPaletteOpen: (isCommandPaletteOpen) => set({ isCommandPaletteOpen }),
   setNewBranchModalOpen: (isNewBranchModalOpen) => set({ isNewBranchModalOpen }),
   setGitFlowModalOpen: (isGitFlowModalOpen) => set({ isGitFlowModalOpen }),
-  setMergeModalOpen: (isMergeModalOpen, targetMergeBranch = null) => 
+  setMergeModalOpen: (isMergeModalOpen, targetMergeBranch = null) =>
     set({ isMergeModalOpen, targetMergeBranch }),
-  setCompareModalOpen: (open, baseBranch, compareBranch) => {
-    const { branches, status } = get();
-    const current = status?.currentBranch || (branches[0]?.name ?? 'main');
-    const target = baseBranch || (branches.find(b => b.name === 'main' || b.name === 'master')?.name || current);
-    const source = compareBranch || (branches.find(b => b.name !== target)?.name || target);
-
-    set({
-      isCompareModalOpen: open,
-      compareBaseBranch: target,
-      compareSourceBranch: source,
-      compareSummary: null,
-      selectedCompareFile: null,
-      compareFileDiff: null,
-      compareError: null
-    });
-
-    if (open) {
-      get().loadBranchComparison();
-    }
-  },
-
-  setCompareBranches: (baseBranch, compareBranch) => {
-    set({ compareBaseBranch: baseBranch, compareSourceBranch: compareBranch });
-    get().loadBranchComparison();
-  },
-
-  swapCompareBranches: () => {
-    const { compareBaseBranch, compareSourceBranch } = get();
-    set({
-      compareBaseBranch: compareSourceBranch,
-      compareSourceBranch: compareBaseBranch
-    });
-    get().loadBranchComparison();
-  },
-
-  loadBranchComparison: async () => {
-    const { repoPath, compareBaseBranch, compareSourceBranch } = get();
-    if (!repoPath || !compareBaseBranch || !compareSourceBranch) return;
-
-    set({ isComparing: true, compareError: null });
-    try {
-      const summary = await gitClient.compareBranches(repoPath, compareBaseBranch, compareSourceBranch);
-      set({
-        compareSummary: summary,
-        isComparing: false,
-        selectedCompareFile: summary.files.length > 0 ? summary.files[0] : null
-      });
-
-      if (summary.files.length > 0) {
-        await get().selectCompareFile(summary.files[0]);
-      } else {
-        set({ compareFileDiff: null });
-      }
-    } catch (err: any) {
-      set({ isComparing: false, compareError: err.message });
-    }
-  },
-
-  selectCompareFile: async (file) => {
-    const { repoPath, compareBaseBranch, compareSourceBranch } = get();
-    if (!file || !repoPath) {
-      set({ selectedCompareFile: null, compareFileDiff: null });
-      return;
-    }
-    set({ selectedCompareFile: file });
-    try {
-      const diff = await gitClient.getBranchFileDiff(repoPath, compareBaseBranch, compareSourceBranch, file.path);
-      set({ compareFileDiff: diff });
-    } catch {
-      set({ compareFileDiff: null });
-    }
-  },
 
   setConsoleOpen: (isConsoleOpen) => set({ isConsoleOpen }),
   addLog: (log) => set((state) => ({ logs: [log, ...state.logs.slice(0, 99)] })),

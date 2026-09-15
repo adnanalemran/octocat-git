@@ -191,7 +191,7 @@ export const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-64 h-full bg-[#fbfbfb] border-r border-zinc-200 flex flex-col select-none text-zinc-800">
+    <aside className="w-full h-full bg-[#fbfbfb] border-r border-zinc-200 flex flex-col select-none text-zinc-800">
       {/* Top Workspace Switcher */}
       <div className="p-3 border-b border-zinc-200 space-y-1">
         <button
