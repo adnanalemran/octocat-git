@@ -7,6 +7,7 @@ import { CommitParser } from './git/CommitParser';
 import { DiffParser } from './git/DiffParser';
 import { BranchParser } from './git/BranchParser';
 import { ActionService } from './git/ActionService';
+import { GitFlowService } from './git/GitFlowService';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -137,6 +138,27 @@ ipcMain.handle('git:createBranch', async (_, repoPath: string, branchName: strin
 
 ipcMain.handle('git:deleteBranch', async (_, repoPath: string, branchName: string, force?: boolean) => {
   return BranchParser.delete(repoPath, branchName, force);
+});
+
+ipcMain.handle('git:mergeBranch', async (_, repoPath: string, branchName: string, noFastForward?: boolean) => {
+  return BranchParser.merge(repoPath, branchName, noFastForward);
+});
+
+// Git Flow handlers
+ipcMain.handle('git:getGitFlowConfig', async (_, repoPath: string) => {
+  return GitFlowService.getConfig(repoPath);
+});
+
+ipcMain.handle('git:initGitFlow', async (_, repoPath: string, config: any) => {
+  return GitFlowService.init(repoPath, config);
+});
+
+ipcMain.handle('git:startGitFlow', async (_, repoPath: string, type: any, name: string) => {
+  return GitFlowService.start(repoPath, type, name);
+});
+
+ipcMain.handle('git:finishGitFlow', async (_, repoPath: string, type: any, branchName: string, tagMessage?: string) => {
+  return GitFlowService.finish(repoPath, type, branchName, tagMessage);
 });
 
 // Remote Operations handlers

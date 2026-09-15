@@ -14,7 +14,9 @@ import {
   ChevronDown, 
   Check, 
   Search,
-  Command
+  Command,
+  GitFork,
+  GitMerge
 } from 'lucide-react';
 import { useGitStore } from '../../stores/useGitStore';
 import { gitClient, isElectron } from '../../lib/gitClient';
@@ -35,6 +37,8 @@ export const TitleBar: React.FC = () => {
     push,
     refreshAll,
     setNewBranchModalOpen,
+    setGitFlowModalOpen,
+    setMergeModalOpen,
     setCommandPaletteOpen,
     isConsoleOpen,
     setConsoleOpen
@@ -221,6 +225,24 @@ export const TitleBar: React.FC = () => {
             className="p-1.5 rounded hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors"
           >
             <Plus className="w-3.5 h-3.5 text-indigo-400" />
+          </button>
+
+          <button
+            onClick={() => setMergeModalOpen(true)}
+            title="Merge branches"
+            className="flex items-center space-x-1 px-2 py-1 rounded hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors text-xs"
+          >
+            <GitMerge className="w-3.5 h-3.5 text-indigo-400" />
+            <span className="hidden xl:inline">Merge</span>
+          </button>
+
+          <button
+            onClick={() => setGitFlowModalOpen(true)}
+            title="Git Flow Workflow Actions"
+            className="flex items-center space-x-1 px-2.5 py-1 rounded-md bg-indigo-600/90 hover:bg-indigo-600 text-white font-medium transition-all text-xs shadow-glow-sm ml-1"
+          >
+            <GitFork className="w-3.5 h-3.5 text-indigo-200" />
+            <span>Git Flow</span>
           </button>
         </div>
       </div>

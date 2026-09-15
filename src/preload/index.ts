@@ -33,6 +33,15 @@ const api: GitApi = {
     ipcRenderer.invoke('git:createBranch', repoPath, branchName, startPoint),
   deleteBranch: (repoPath: string, branchName: string, force?: boolean) => 
     ipcRenderer.invoke('git:deleteBranch', repoPath, branchName, force),
+  mergeBranch: (repoPath: string, branchName: string, noFastForward?: boolean) =>
+    ipcRenderer.invoke('git:mergeBranch', repoPath, branchName, noFastForward),
+
+  // Git Flow
+  getGitFlowConfig: (repoPath: string) => ipcRenderer.invoke('git:getGitFlowConfig', repoPath),
+  initGitFlow: (repoPath: string, config: any) => ipcRenderer.invoke('git:initGitFlow', repoPath, config),
+  startGitFlow: (repoPath: string, type: any, name: string) => ipcRenderer.invoke('git:startGitFlow', repoPath, type, name),
+  finishGitFlow: (repoPath: string, type: any, branchName: string, tagMessage?: string) =>
+    ipcRenderer.invoke('git:finishGitFlow', repoPath, type, branchName, tagMessage),
 
   // Remote Operations
   fetch: (repoPath: string) => ipcRenderer.invoke('git:fetch', repoPath),

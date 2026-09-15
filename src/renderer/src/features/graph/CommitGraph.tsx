@@ -183,16 +183,33 @@ export const CommitGraph: React.FC = () => {
                         if (ref.type === 'head') return null;
                         const isTag = ref.type === 'tag';
                         const isRemote = ref.type === 'remote-branch';
+                        const isMain = ref.name === 'main' || ref.name === 'master';
+                        const isDevelop = ref.name === 'develop';
+                        const isFeature = ref.name.startsWith('feature/');
+                        const isRelease = ref.name.startsWith('release/');
+                        const isHotfix = ref.name.startsWith('hotfix/');
+
+                        let badgeStyle = 'bg-indigo-950/80 text-indigo-300 border-indigo-700/80';
+                        if (isTag) {
+                          badgeStyle = 'bg-amber-950/60 text-amber-300 border-amber-800/80';
+                        } else if (isRemote) {
+                          badgeStyle = 'bg-zinc-800 text-zinc-300 border-zinc-700';
+                        } else if (isMain) {
+                          badgeStyle = 'bg-emerald-950/90 text-emerald-300 border-emerald-700/80 font-bold';
+                        } else if (isDevelop) {
+                          badgeStyle = 'bg-indigo-950/90 text-indigo-300 border-indigo-700/80 font-bold';
+                        } else if (isFeature) {
+                          badgeStyle = 'bg-purple-950/90 text-purple-300 border-purple-700/80';
+                        } else if (isRelease) {
+                          badgeStyle = 'bg-amber-950/90 text-amber-300 border-amber-700/80';
+                        } else if (isHotfix) {
+                          badgeStyle = 'bg-rose-950/90 text-rose-300 border-rose-700/80 font-semibold';
+                        }
+
                         return (
                           <span
                             key={ref.name}
-                            className={`flex items-center space-x-1 px-1.5 py-0.5 rounded text-[10px] font-medium flex-shrink-0 border ${
-                              isTag
-                                ? 'bg-amber-950/60 text-amber-300 border-amber-800/80'
-                                : isRemote
-                                ? 'bg-zinc-800 text-zinc-300 border-zinc-700'
-                                : 'bg-indigo-950/80 text-indigo-300 border-indigo-700/80'
-                            }`}
+                            className={`flex items-center space-x-1 px-1.5 py-0.5 rounded text-[10px] font-medium flex-shrink-0 border ${badgeStyle}`}
                           >
                             {isTag ? <Tag className="w-2.5 h-2.5" /> : <GitBranch className="w-2.5 h-2.5" />}
                             <span>{ref.name}</span>

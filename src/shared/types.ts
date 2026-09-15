@@ -107,6 +107,18 @@ export interface GitCommandLog {
   durationMs: number;
 }
 
+export interface GitFlowConfig {
+  isInitialized: boolean;
+  masterBranch: string;
+  developBranch: string;
+  featurePrefix: string;
+  releasePrefix: string;
+  hotfixPrefix: string;
+  versionTagPrefix: string;
+}
+
+export type GitFlowType = 'feature' | 'release' | 'hotfix';
+
 export interface GitApi {
   // Repository
   openDirectoryDialog: () => Promise<string | null>;
@@ -130,12 +142,19 @@ export interface GitApi {
   // Diff
   getFileDiff: (repoPath: string, filePath: string, staged: boolean, commitHash?: string) => Promise<GitFileDiff>;
   
-  // Branches
+  // Branches & Merge
   getBranches: (repoPath: string) => Promise<GitBranch[]>;
   checkoutBranch: (repoPath: string, branchName: string) => Promise<void>;
   createBranch: (repoPath: string, branchName: string, startPoint?: string) => Promise<void>;
   deleteBranch: (repoPath: string, branchName: string, force?: boolean) => Promise<void>;
+  mergeBranch: (repoPath: string, branchName: string, noFastForward?: boolean) => Promise<void>;
   
+  // Git Flow
+  getGitFlowConfig: (repoPath: string) => Promise<GitFlowConfig>;
+  initGitFlow: (repoPath: string, config: Partial<GitFlowConfig>) => Promise<void>;
+  startGitFlow: (repoPath: string, type: GitFlowType, name: string) => Promise<void>;
+  finishGitFlow: (repoPath: string, type: GitFlowType, branchName: string, tagMessage?: string) => Promise<void>;
+
   // Remote Operations
   fetch: (repoPath: string) => Promise<void>;
   pull: (repoPath: string) => Promise<void>;

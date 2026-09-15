@@ -7,8 +7,8 @@ export default defineConfig({
   base: './',
   root: '.',
   server: {
-    port: 5173,
-    strictPort: true
+    port: 5180,
+    strictPort: false
   },
   resolve: {
     alias: {

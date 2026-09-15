@@ -8,6 +8,8 @@ import { DiffViewer } from '../../features/diff/DiffViewer';
 import { GitConsoleDrawer } from '../GitConsoleDrawer';
 import { CommandPalette } from '../CommandPalette';
 import { NewBranchModal } from '../NewBranchModal';
+import { GitFlowModal } from '../GitFlowModal';
+import { MergeBranchModal } from '../MergeBranchModal';
 import { useGitStore } from '../../stores/useGitStore';
 import { AlertCircle, X, FolderOpen, Loader2 } from 'lucide-react';
 
@@ -109,6 +111,8 @@ export const AppLayout: React.FC = () => {
       {/* Global Modals & Overlays */}
       <CommandPalette />
       <NewBranchModal />
+      <GitFlowModal />
+      <MergeBranchModal />
     </div>
   );
 };

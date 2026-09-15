@@ -34,10 +34,10 @@ async function start() {
   console.log('⚡ Starting Vite dev server...');
   const server = await createServer({
     configFile: path.join(rootDir, 'vite.config.ts'),
-    server: { port: 5173 }
+    server: { port: 5180 }
   });
   await server.listen();
-  console.log('✅ Vite dev server ready at http://localhost:5173');
+  console.log('✅ Vite dev server ready at http://localhost:5180');
 
   // 3. Launch Electron
   console.log('🚀 Launching Electron...');
@@ -47,7 +47,7 @@ async function start() {
     stdio: 'inherit',
     env: {
       ...process.env,
-      VITE_DEV_SERVER_URL: 'http://localhost:5173'
+      VITE_DEV_SERVER_URL: 'http://localhost:5180'
     }
   });
 

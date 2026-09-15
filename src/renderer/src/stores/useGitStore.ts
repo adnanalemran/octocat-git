@@ -6,7 +6,9 @@ import {
   GitFileDiff, 
   GitFileStatus, 
   GitRepositoryInfo, 
-  GitStatusSummary 
+  GitStatusSummary,
+  GitFlowConfig,
+  GitFlowType
 } from '@shared/types';
 import { gitClient } from '../lib/gitClient';
 
@@ -35,6 +37,10 @@ interface GitState {
   // Overlays & drawers
   isCommandPaletteOpen: boolean;
   isNewBranchModalOpen: boolean;
+  isGitFlowModalOpen: boolean;
+  isMergeModalOpen: boolean;
+  targetMergeBranch: string | null;
+  gitFlowConfig: GitFlowConfig | null;
   isConsoleOpen: boolean;
   searchQuery: string;
   logs: GitCommandLog[];
@@ -45,6 +51,7 @@ interface GitState {
   loadRepo: (path: string) => Promise<void>;
   refreshAll: () => Promise<void>;
   refreshStatus: () => Promise<void>;
+  refreshGitFlowConfig: () => Promise<void>;
   setActiveView: (view: 'graph' | 'changes') => void;
   setSearchQuery: (query: string) => void;
   setDiffViewMode: (mode: 'split' | 'unified') => void;
@@ -64,13 +71,22 @@ interface GitState {
   // Branch & Remote
   checkoutBranch: (branchName: string) => Promise<void>;
   createBranch: (branchName: string, startPoint?: string) => Promise<void>;
+  deleteBranch: (branchName: string, force?: boolean) => Promise<void>;
+  mergeBranch: (branchName: string, noFastForward?: boolean) => Promise<void>;
   fetch: () => Promise<void>;
   pull: () => Promise<void>;
   push: () => Promise<void>;
 
+  // Git Flow
+  initGitFlow: (config: Partial<GitFlowConfig>) => Promise<void>;
+  startGitFlow: (type: GitFlowType, name: string) => Promise<void>;
+  finishGitFlow: (type: GitFlowType, branchName: string, tagMessage?: string) => Promise<void>;
+
   // UI helpers
   setCommandPaletteOpen: (open: boolean) => void;
   setNewBranchModalOpen: (open: boolean) => void;
+  setGitFlowModalOpen: (open: boolean) => void;
+  setMergeModalOpen: (open: boolean, branchName?: string | null) => void;
   setConsoleOpen: (open: boolean) => void;
   addLog: (log: GitCommandLog) => void;
   clearError: () => void;
@@ -97,6 +113,10 @@ export const useGitStore = create<GitState>((set, get) => ({
 
   isCommandPaletteOpen: false,
   isNewBranchModalOpen: false,
+  isGitFlowModalOpen: false,
+  isMergeModalOpen: false,
+  targetMergeBranch: null,
+  gitFlowConfig: null,
   isConsoleOpen: false,
   searchQuery: '',
   logs: [],
@@ -142,11 +162,12 @@ export const useGitStore = create<GitState>((set, get) => ({
     const name = repoPath.split(/[\\/]/).filter(Boolean).pop() || repoPath;
 
     try {
-      const [status, commits, branches, recents] = await Promise.all([
+      const [status, commits, branches, recents, gitFlowConfig] = await Promise.all([
         gitClient.getStatus(repoPath).catch(() => null),
         gitClient.getCommits(repoPath, 150).catch(() => []),
         gitClient.getBranches(repoPath).catch(() => []),
-        gitClient.getRecentRepositories().catch(() => [])
+        gitClient.getRecentRepositories().catch(() => []),
+        gitClient.getGitFlowConfig(repoPath).catch(() => null)
       ]);
 
       const initialCommit = commits.length > 0 ? commits[0] : null;
@@ -158,6 +179,7 @@ export const useGitStore = create<GitState>((set, get) => ({
         commits,
         branches,
         recentRepos: recents,
+        gitFlowConfig,
         selectedCommit: initialCommit,
         isLoading: false
       });
@@ -175,15 +197,27 @@ export const useGitStore = create<GitState>((set, get) => ({
     if (!repoPath) return;
 
     try {
-      const [status, commits, branches] = await Promise.all([
+      const [status, commits, branches, gitFlowConfig] = await Promise.all([
         gitClient.getStatus(repoPath),
         gitClient.getCommits(repoPath, 150),
-        gitClient.getBranches(repoPath)
+        gitClient.getBranches(repoPath),
+        gitClient.getGitFlowConfig(repoPath).catch(() => null)
       ]);
 
-      set({ status, commits, branches });
+      set({ status, commits, branches, gitFlowConfig });
     } catch (err: any) {
       console.error('Failed to refresh:', err);
+    }
+  },
+
+  refreshGitFlowConfig: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      const gitFlowConfig = await gitClient.getGitFlowConfig(repoPath);
+      set({ gitFlowConfig });
+    } catch (err: any) {
+      console.error('Failed to get GitFlow config:', err);
     }
   },
 
@@ -369,8 +403,76 @@ export const useGitStore = create<GitState>((set, get) => ({
     }
   },
 
+  deleteBranch: async (branchName, force = false) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isLoading: true, error: null });
+    try {
+      await gitClient.deleteBranch(repoPath, branchName, force);
+      await get().refreshAll();
+      set({ isLoading: false });
+    } catch (err: any) {
+      set({ isLoading: false, error: err.message });
+    }
+  },
+
+  mergeBranch: async (branchName, noFastForward = false) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isLoading: true, error: null });
+    try {
+      await gitClient.mergeBranch(repoPath, branchName, noFastForward);
+      await get().refreshAll();
+      set({ isLoading: false, isMergeModalOpen: false, targetMergeBranch: null });
+    } catch (err: any) {
+      set({ isLoading: false, error: err.message });
+    }
+  },
+
+  initGitFlow: async (config) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isLoading: true, error: null });
+    try {
+      await gitClient.initGitFlow(repoPath, config);
+      await get().refreshAll();
+      set({ isLoading: false, isGitFlowModalOpen: false });
+    } catch (err: any) {
+      set({ isLoading: false, error: err.message });
+    }
+  },
+
+  startGitFlow: async (type, name) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isLoading: true, error: null });
+    try {
+      await gitClient.startGitFlow(repoPath, type, name);
+      await get().refreshAll();
+      set({ isLoading: false, isGitFlowModalOpen: false });
+    } catch (err: any) {
+      set({ isLoading: false, error: err.message });
+    }
+  },
+
+  finishGitFlow: async (type, branchName, tagMessage) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ isLoading: true, error: null });
+    try {
+      await gitClient.finishGitFlow(repoPath, type, branchName, tagMessage);
+      await get().refreshAll();
+      set({ isLoading: false, isGitFlowModalOpen: false });
+    } catch (err: any) {
+      set({ isLoading: false, error: err.message });
+    }
+  },
+
   setCommandPaletteOpen: (isCommandPaletteOpen) => set({ isCommandPaletteOpen }),
   setNewBranchModalOpen: (isNewBranchModalOpen) => set({ isNewBranchModalOpen }),
+  setGitFlowModalOpen: (isGitFlowModalOpen) => set({ isGitFlowModalOpen }),
+  setMergeModalOpen: (isMergeModalOpen, targetMergeBranch = null) => 
+    set({ isMergeModalOpen, targetMergeBranch }),
   setConsoleOpen: (isConsoleOpen) => set({ isConsoleOpen }),
   addLog: (log) => set((state) => ({ logs: [log, ...state.logs.slice(0, 99)] })),
   clearError: () => set({ error: null })
