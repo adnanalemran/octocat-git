@@ -147,7 +147,7 @@ export interface GitApi {
   checkoutBranch: (repoPath: string, branchName: string) => Promise<void>;
   createBranch: (repoPath: string, branchName: string, startPoint?: string) => Promise<void>;
   deleteBranch: (repoPath: string, branchName: string, force?: boolean) => Promise<void>;
-  mergeBranch: (repoPath: string, branchName: string, noFastForward?: boolean) => Promise<void>;
+  mergeBranch: (repoPath: string, branchName: string, noFastForward?: boolean, message?: string) => Promise<void>;
   
   // Git Flow
   getGitFlowConfig: (repoPath: string) => Promise<GitFlowConfig>;

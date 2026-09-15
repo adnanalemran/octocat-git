@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   GitFork, 
   X, 
@@ -11,7 +11,9 @@ import {
   Package, 
   ShieldCheck, 
   ChevronRight,
-  GitBranch as GitBranchIcon
+  GitBranch as GitBranchIcon,
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 import { useGitStore } from '../stores/useGitStore';
 import { GitFlowType } from '@shared/types';
@@ -26,10 +28,12 @@ export const GitFlowModal: React.FC = () => {
     initGitFlow,
     startGitFlow,
     finishGitFlow,
-    isLoading
+    isLoading,
+    error: storeError
   } = useGitStore();
 
   const [activeTab, setActiveTab] = useState<'start-feature' | 'finish-feature' | 'start-release' | 'finish-release' | 'start-hotfix' | 'finish-hotfix'>('start-feature');
+  const [localError, setLocalError] = useState<string | null>(null);
   
   // Init Form State
   const [initMaster, setInitMaster] = useState(gitFlowConfig?.masterBranch || 'main');
@@ -50,8 +54,6 @@ export const GitFlowModal: React.FC = () => {
   const [selectedHotfix, setSelectedHotfix] = useState('');
   const [hotfixTagMessage, setHotfixTagMessage] = useState('');
 
-  if (!isGitFlowModalOpen) return null;
-
   const featurePrefix = gitFlowConfig?.featurePrefix || 'feature/';
   const releasePrefix = gitFlowConfig?.releasePrefix || 'release/';
   const hotfixPrefix = gitFlowConfig?.hotfixPrefix || 'hotfix/';
@@ -67,60 +69,126 @@ export const GitFlowModal: React.FC = () => {
   const initialReleaseSelect = selectedRelease || (currentBranch.startsWith(releasePrefix) ? currentBranch : releaseBranches[0]?.name || '');
   const initialHotfixSelect = selectedHotfix || (currentBranch.startsWith(hotfixPrefix) ? currentBranch : hotfixBranches[0]?.name || '');
 
+  // Synchronize initial selections and switch to Finish tab if user is on a feature branch
+  useEffect(() => {
+    if (isGitFlowModalOpen) {
+      setLocalError(null);
+      if (currentBranch.startsWith(featurePrefix)) {
+        setSelectedFeature(currentBranch);
+        setActiveTab('finish-feature');
+      } else if (featureBranches.length > 0 && !selectedFeature) {
+        setSelectedFeature(featureBranches[0].name);
+      }
+
+      if (currentBranch.startsWith(releasePrefix)) {
+        setSelectedRelease(currentBranch);
+        setActiveTab('finish-release');
+      } else if (releaseBranches.length > 0 && !selectedRelease) {
+        setSelectedRelease(releaseBranches[0].name);
+      }
+
+      if (currentBranch.startsWith(hotfixPrefix)) {
+        setSelectedHotfix(currentBranch);
+        setActiveTab('finish-hotfix');
+      } else if (hotfixBranches.length > 0 && !selectedHotfix) {
+        setSelectedHotfix(hotfixBranches[0].name);
+      }
+    }
+  }, [isGitFlowModalOpen, currentBranch, featureBranches.length, releaseBranches.length, hotfixBranches.length]);
+
+  if (!isGitFlowModalOpen) return null;
+
+  const activeError = localError || storeError;
+
   const handleInit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await initGitFlow({
-      masterBranch: initMaster,
-      developBranch: initDevelop,
-      featurePrefix: initFeature,
-      releasePrefix: initRelease,
-      hotfixPrefix: initHotfix,
-      versionTagPrefix: 'v'
-    });
+    setLocalError(null);
+    try {
+      await initGitFlow({
+        masterBranch: initMaster,
+        developBranch: initDevelop,
+        featurePrefix: initFeature,
+        releasePrefix: initRelease,
+        hotfixPrefix: initHotfix,
+        versionTagPrefix: 'v'
+      });
+    } catch (err: any) {
+      setLocalError(err.message || 'Failed to initialize Git Flow');
+    }
   };
 
   const handleStartFeature = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!featureName.trim()) return;
-    await startGitFlow('feature', featureName);
-    setFeatureName('');
+    setLocalError(null);
+    try {
+      await startGitFlow('feature', featureName);
+      setFeatureName('');
+    } catch (err: any) {
+      setLocalError(err.message || 'Failed to start feature branch');
+    }
   };
 
   const handleFinishFeature = async (e: React.FormEvent) => {
     e.preventDefault();
     const branchToFinish = selectedFeature || initialFeatureSelect;
     if (!branchToFinish) return;
-    await finishGitFlow('feature', branchToFinish);
+    setLocalError(null);
+    try {
+      await finishGitFlow('feature', branchToFinish);
+    } catch (err: any) {
+      setLocalError(err.message || `Failed to merge feature '${branchToFinish}' into ${gitFlowConfig?.developBranch || 'develop'}`);
+    }
   };
 
   const handleStartRelease = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!releaseVersion.trim()) return;
-    await startGitFlow('release', releaseVersion);
-    setReleaseVersion('');
+    setLocalError(null);
+    try {
+      await startGitFlow('release', releaseVersion);
+      setReleaseVersion('');
+    } catch (err: any) {
+      setLocalError(err.message || 'Failed to start release');
+    }
   };
 
   const handleFinishRelease = async (e: React.FormEvent) => {
     e.preventDefault();
     const branchToFinish = selectedRelease || initialReleaseSelect;
     if (!branchToFinish) return;
-    await finishGitFlow('release', branchToFinish, releaseTagMessage);
-    setReleaseTagMessage('');
+    setLocalError(null);
+    try {
+      await finishGitFlow('release', branchToFinish, releaseTagMessage);
+      setReleaseTagMessage('');
+    } catch (err: any) {
+      setLocalError(err.message || `Failed to finish release '${branchToFinish}'`);
+    }
   };
 
   const handleStartHotfix = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!hotfixName.trim()) return;
-    await startGitFlow('hotfix', hotfixName);
-    setHotfixName('');
+    setLocalError(null);
+    try {
+      await startGitFlow('hotfix', hotfixName);
+      setHotfixName('');
+    } catch (err: any) {
+      setLocalError(err.message || 'Failed to start hotfix');
+    }
   };
 
   const handleFinishHotfix = async (e: React.FormEvent) => {
     e.preventDefault();
     const branchToFinish = selectedHotfix || initialHotfixSelect;
     if (!branchToFinish) return;
-    await finishGitFlow('hotfix', branchToFinish, hotfixTagMessage);
-    setHotfixTagMessage('');
+    setLocalError(null);
+    try {
+      await finishGitFlow('hotfix', branchToFinish, hotfixTagMessage);
+      setHotfixTagMessage('');
+    } catch (err: any) {
+      setLocalError(err.message || `Failed to finish hotfix '${branchToFinish}'`);
+    }
   };
 
   return (
@@ -244,7 +312,7 @@ export const GitFlowModal: React.FC = () => {
             {/* Action Navigation Tabs */}
             <div className="flex items-center border-b border-zinc-200 bg-[#fafafa] px-4 overflow-x-auto text-xs font-medium">
               <button
-                onClick={() => setActiveTab('start-feature')}
+                onClick={() => { setActiveTab('start-feature'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'start-feature'
                     ? 'border-purple-600 text-purple-700 font-semibold'
@@ -256,7 +324,7 @@ export const GitFlowModal: React.FC = () => {
               </button>
 
               <button
-                onClick={() => setActiveTab('finish-feature')}
+                onClick={() => { setActiveTab('finish-feature'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'finish-feature'
                     ? 'border-purple-600 text-purple-700 font-semibold'
@@ -268,7 +336,7 @@ export const GitFlowModal: React.FC = () => {
               </button>
 
               <button
-                onClick={() => setActiveTab('start-release')}
+                onClick={() => { setActiveTab('start-release'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'start-release'
                     ? 'border-amber-600 text-amber-800 font-semibold'
@@ -280,7 +348,7 @@ export const GitFlowModal: React.FC = () => {
               </button>
 
               <button
-                onClick={() => setActiveTab('finish-release')}
+                onClick={() => { setActiveTab('finish-release'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'finish-release'
                     ? 'border-amber-600 text-amber-800 font-semibold'
@@ -292,7 +360,7 @@ export const GitFlowModal: React.FC = () => {
               </button>
 
               <button
-                onClick={() => setActiveTab('start-hotfix')}
+                onClick={() => { setActiveTab('start-hotfix'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'start-hotfix'
                     ? 'border-rose-600 text-rose-700 font-semibold'
@@ -304,7 +372,7 @@ export const GitFlowModal: React.FC = () => {
               </button>
 
               <button
-                onClick={() => setActiveTab('finish-hotfix')}
+                onClick={() => { setActiveTab('finish-hotfix'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'finish-hotfix'
                     ? 'border-rose-600 text-rose-700 font-semibold'
@@ -318,6 +386,16 @@ export const GitFlowModal: React.FC = () => {
 
             {/* TAB PANELS */}
             <div className="p-6 bg-white">
+              {activeError && (
+                <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start space-x-2 text-xs text-red-700 animate-in fade-in-50">
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-semibold text-red-800">Git Flow Operation Failed</p>
+                    <p className="text-[11px] text-red-600 mt-0.5 break-words font-mono leading-relaxed">{activeError}</p>
+                  </div>
+                </div>
+              )}
+
               {/* TAB: START FEATURE */}
               {activeTab === 'start-feature' && (
                 <form onSubmit={handleStartFeature} className="space-y-4">
@@ -354,10 +432,19 @@ export const GitFlowModal: React.FC = () => {
                     <button
                       type="submit"
                       disabled={!featureName.trim() || isLoading}
-                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40"
+                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40 transition-colors"
                     >
-                      <span>Start Feature</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Creating...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Start Feature</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>
@@ -401,10 +488,19 @@ export const GitFlowModal: React.FC = () => {
                     <button
                       type="submit"
                       disabled={featureBranches.length === 0 || isLoading}
-                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40"
+                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40 transition-colors"
                     >
-                      <span>Finish Feature</span>
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Finishing...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Finish Feature</span>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>
@@ -446,10 +542,19 @@ export const GitFlowModal: React.FC = () => {
                     <button
                       type="submit"
                       disabled={!releaseVersion.trim() || isLoading}
-                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40"
+                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40 transition-colors"
                     >
-                      <span>Start Release</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Creating...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Start Release</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>
@@ -509,10 +614,19 @@ export const GitFlowModal: React.FC = () => {
                     <button
                       type="submit"
                       disabled={releaseBranches.length === 0 || isLoading}
-                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40"
+                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40 transition-colors"
                     >
-                      <span>Finish Release</span>
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Finishing...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Finish Release</span>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>
@@ -554,10 +668,19 @@ export const GitFlowModal: React.FC = () => {
                     <button
                       type="submit"
                       disabled={!hotfixName.trim() || isLoading}
-                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40"
+                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40 transition-colors"
                     >
-                      <span>Start Hotfix</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Creating...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Start Hotfix</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>
@@ -617,10 +740,19 @@ export const GitFlowModal: React.FC = () => {
                     <button
                       type="submit"
                       disabled={hotfixBranches.length === 0 || isLoading}
-                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40"
+                      className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white shadow-sm disabled:opacity-40 transition-colors"
                     >
-                      <span>Finish Hotfix</span>
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Finishing...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Finish Hotfix</span>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>

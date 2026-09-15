@@ -140,8 +140,8 @@ ipcMain.handle('git:deleteBranch', async (_, repoPath: string, branchName: strin
   return BranchParser.delete(repoPath, branchName, force);
 });
 
-ipcMain.handle('git:mergeBranch', async (_, repoPath: string, branchName: string, noFastForward?: boolean) => {
-  return BranchParser.merge(repoPath, branchName, noFastForward);
+ipcMain.handle('git:mergeBranch', async (_, repoPath: string, branchName: string, noFastForward?: boolean, message?: string) => {
+  return BranchParser.merge(repoPath, branchName, noFastForward, message);
 });
 
 // Git Flow handlers

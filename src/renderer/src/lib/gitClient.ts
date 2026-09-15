@@ -180,8 +180,28 @@ const mockApi: GitApi = {
   getBranches: async () => mockBranches,
   checkoutBranch: async () => {},
   createBranch: async () => {},
-  deleteBranch: async () => {},
-  mergeBranch: async () => {},
+  deleteBranch: async (_repoPath, branchName) => {
+    const idx = mockBranches.findIndex(b => b.name === branchName);
+    if (idx !== -1) mockBranches.splice(idx, 1);
+  },
+  mergeBranch: async (_repoPath, branchName, noFastForward, message) => {
+    const current = mockStatus.currentBranch;
+    const msg = message?.trim() || `Merge branch '${branchName}' into ${current}`;
+    const newCommit: GitCommit = {
+      hash: `${Math.random().toString(16).slice(2)}${Math.random().toString(16).slice(2)}`,
+      shortHash: Math.random().toString(16).slice(2, 9),
+      parents: [mockCommits[0]?.hash || '', 'mock-parent'],
+      author: 'Adnan Al-Emran',
+      email: 'adnan@devizur.com',
+      timestamp: new Date().toISOString(),
+      relativeDate: 'Just now',
+      subject: msg,
+      body: `Merged branch ${branchName} with ${noFastForward ? '--no-ff' : 'fast-forward'}`,
+      refs: [{ type: 'branch', name: current }],
+      lane: 0
+    };
+    mockCommits.unshift(newCommit);
+  },
   getGitFlowConfig: async () => ({
     isInitialized: true,
     masterBranch: 'main',
@@ -192,8 +212,38 @@ const mockApi: GitApi = {
     versionTagPrefix: 'v'
   }),
   initGitFlow: async () => {},
-  startGitFlow: async () => {},
-  finishGitFlow: async () => {},
+  startGitFlow: async (_repoPath, type, name) => {
+    const prefix = type === 'feature' ? 'feature/' : type === 'release' ? 'release/' : 'hotfix/';
+    const fullName = name.startsWith(prefix) ? name : `${prefix}${name}`;
+    mockBranches.push({
+      name: fullName,
+      isCurrent: true,
+      isRemote: false,
+      commitHash: mockCommits[0]?.shortHash || '8f921ea',
+      lastCommitSubject: `Started ${type} ${fullName}`
+    });
+    mockStatus.currentBranch = fullName;
+  },
+  finishGitFlow: async (_repoPath, type, branchName, tagMessage) => {
+    const current = type === 'feature' ? 'develop' : 'main';
+    const newCommit: GitCommit = {
+      hash: `${Math.random().toString(16).slice(2)}${Math.random().toString(16).slice(2)}`,
+      shortHash: Math.random().toString(16).slice(2, 9),
+      parents: [mockCommits[0]?.hash || '', 'mock-parent'],
+      author: 'Adnan Al-Emran',
+      email: 'adnan@devizur.com',
+      timestamp: new Date().toISOString(),
+      relativeDate: 'Just now',
+      subject: `Merge ${type} '${branchName}' into ${current}`,
+      body: tagMessage || `Finished ${type} branch ${branchName}`,
+      refs: [{ type: 'branch', name: current }],
+      lane: 0
+    };
+    mockCommits.unshift(newCommit);
+    const idx = mockBranches.findIndex(b => b.name === branchName);
+    if (idx !== -1) mockBranches.splice(idx, 1);
+    mockStatus.currentBranch = current;
+  },
   fetch: async () => {},
   pull: async () => {},
   push: async () => {},

@@ -11,7 +11,9 @@ import {
   FolderGit2, 
   Check, 
   Layers, 
-  FileText 
+  FileText,
+  GitMerge,
+  GitFork
 } from 'lucide-react';
 import { useGitStore } from '../stores/useGitStore';
 import { gitClient } from '../lib/gitClient';
@@ -24,6 +26,8 @@ export const CommandPalette: React.FC = () => {
     branches,
     setActiveView,
     setNewBranchModalOpen,
+    setMergeModalOpen,
+    setGitFlowModalOpen,
     stageAll,
     unstageAll,
     fetch,
@@ -105,6 +109,20 @@ export const CommandPalette: React.FC = () => {
       category: 'Branches',
       icon: <Plus className="w-4 h-4 text-blue-600" />,
       action: () => setNewBranchModalOpen(true)
+    },
+    {
+      id: 'merge-branch',
+      title: 'Merge Branch into current branch...',
+      category: 'Branches',
+      icon: <GitMerge className="w-4 h-4 text-purple-600" />,
+      action: () => setMergeModalOpen(true)
+    },
+    {
+      id: 'git-flow',
+      title: 'Git Flow: Features, Releases & Hotfixes...',
+      category: 'Git Flow',
+      icon: <GitFork className="w-4 h-4 text-purple-600" />,
+      action: () => setGitFlowModalOpen(true)
     },
     {
       id: 'fetch-all',

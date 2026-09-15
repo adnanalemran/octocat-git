@@ -84,10 +84,19 @@ export class BranchParser {
     await gitRunner.run(repoPath, ['branch', flag, branchName]);
   }
 
-  public static async merge(repoPath: string, branchName: string, noFastForward: boolean = false): Promise<void> {
+  public static async merge(
+    repoPath: string, 
+    branchName: string, 
+    noFastForward: boolean = false,
+    message?: string
+  ): Promise<void> {
     const args = ['merge'];
     if (noFastForward) {
       args.push('--no-ff');
+    }
+    args.push('--no-edit');
+    if (message && message.trim()) {
+      args.push('-m', message.trim());
     }
     args.push(branchName);
     await gitRunner.run(repoPath, args);

@@ -72,7 +72,7 @@ interface GitState {
   checkoutBranch: (branchName: string) => Promise<void>;
   createBranch: (branchName: string, startPoint?: string) => Promise<void>;
   deleteBranch: (branchName: string, force?: boolean) => Promise<void>;
-  mergeBranch: (branchName: string, noFastForward?: boolean) => Promise<void>;
+  mergeBranch: (branchName: string, noFastForward?: boolean, message?: string) => Promise<void>;
   fetch: () => Promise<void>;
   pull: () => Promise<void>;
   push: () => Promise<void>;
@@ -416,16 +416,18 @@ export const useGitStore = create<GitState>((set, get) => ({
     }
   },
 
-  mergeBranch: async (branchName, noFastForward = false) => {
+  mergeBranch: async (branchName, noFastForward = false, message?: string) => {
     const { repoPath } = get();
     if (!repoPath) return;
     set({ isLoading: true, error: null });
     try {
-      await gitClient.mergeBranch(repoPath, branchName, noFastForward);
+      await gitClient.mergeBranch(repoPath, branchName, noFastForward, message);
       await get().refreshAll();
       set({ isLoading: false, isMergeModalOpen: false, targetMergeBranch: null });
     } catch (err: any) {
-      set({ isLoading: false, error: err.message });
+      await get().refreshAll().catch(() => {});
+      set({ isLoading: false, error: err.message || 'Merge failed' });
+      throw err;
     }
   },
 
@@ -438,7 +440,9 @@ export const useGitStore = create<GitState>((set, get) => ({
       await get().refreshAll();
       set({ isLoading: false, isGitFlowModalOpen: false });
     } catch (err: any) {
-      set({ isLoading: false, error: err.message });
+      await get().refreshAll().catch(() => {});
+      set({ isLoading: false, error: err.message || 'Failed to initialize Git Flow' });
+      throw err;
     }
   },
 
@@ -451,7 +455,9 @@ export const useGitStore = create<GitState>((set, get) => ({
       await get().refreshAll();
       set({ isLoading: false, isGitFlowModalOpen: false });
     } catch (err: any) {
-      set({ isLoading: false, error: err.message });
+      await get().refreshAll().catch(() => {});
+      set({ isLoading: false, error: err.message || `Failed to start ${type}` });
+      throw err;
     }
   },
 
@@ -464,7 +470,9 @@ export const useGitStore = create<GitState>((set, get) => ({
       await get().refreshAll();
       set({ isLoading: false, isGitFlowModalOpen: false });
     } catch (err: any) {
-      set({ isLoading: false, error: err.message });
+      await get().refreshAll().catch(() => {});
+      set({ isLoading: false, error: err.message || `Failed to finish ${type} '${branchName}'` });
+      throw err;
     }
   },
 

@@ -42,6 +42,7 @@ export class GitRunner {
         env: {
           ...process.env,
           GIT_TERMINAL_PROMPT: '0', // Don't hang on interactive credential prompts
+          GIT_MERGE_AUTOEDIT: 'no', // Don't open interactive editor for merge commits
           LANG: 'en_US.UTF-8'
         }
       });

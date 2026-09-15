@@ -130,10 +130,14 @@ export class GitFlowService {
     if (type === 'feature') {
       // 1. Checkout develop
       await gitRunner.run(repoPath, ['checkout', config.developBranch]);
-      // 2. Merge feature branch with --no-ff
-      await gitRunner.run(repoPath, ['merge', '--no-ff', '-m', `Merge branch '${branchName}' into ${config.developBranch}`, branchName]);
+      // 2. Merge feature branch with --no-ff and --no-edit
+      await gitRunner.run(repoPath, ['merge', '--no-ff', '--no-edit', '-m', `Merge branch '${branchName}' into ${config.developBranch}`, branchName]);
       // 3. Delete feature branch
-      await gitRunner.run(repoPath, ['branch', '-d', branchName]);
+      try {
+        await gitRunner.run(repoPath, ['branch', '-d', branchName]);
+      } catch {
+        await gitRunner.run(repoPath, ['branch', '-D', branchName]);
+      }
       return;
     }
 
@@ -143,7 +147,7 @@ export class GitFlowService {
 
       // 1. Merge into production (main)
       await gitRunner.run(repoPath, ['checkout', config.masterBranch]);
-      await gitRunner.run(repoPath, ['merge', '--no-ff', '-m', `Merge branch '${branchName}' into ${config.masterBranch}`, branchName]);
+      await gitRunner.run(repoPath, ['merge', '--no-ff', '--no-edit', '-m', `Merge branch '${branchName}' into ${config.masterBranch}`, branchName]);
 
       // 2. Tag production release
       const tagMsg = tagMessage || `Release ${version}`;
@@ -151,10 +155,14 @@ export class GitFlowService {
 
       // 3. Merge into develop
       await gitRunner.run(repoPath, ['checkout', config.developBranch]);
-      await gitRunner.run(repoPath, ['merge', '--no-ff', '-m', `Merge branch '${branchName}' into ${config.developBranch}`, branchName]);
+      await gitRunner.run(repoPath, ['merge', '--no-ff', '--no-edit', '-m', `Merge branch '${branchName}' into ${config.developBranch}`, branchName]);
 
       // 4. Delete release branch
-      await gitRunner.run(repoPath, ['branch', '-d', branchName]);
+      try {
+        await gitRunner.run(repoPath, ['branch', '-d', branchName]);
+      } catch {
+        await gitRunner.run(repoPath, ['branch', '-D', branchName]);
+      }
       return;
     }
 
@@ -164,7 +172,7 @@ export class GitFlowService {
 
       // 1. Merge into production (main)
       await gitRunner.run(repoPath, ['checkout', config.masterBranch]);
-      await gitRunner.run(repoPath, ['merge', '--no-ff', '-m', `Merge hotfix '${branchName}' into ${config.masterBranch}`, branchName]);
+      await gitRunner.run(repoPath, ['merge', '--no-ff', '--no-edit', '-m', `Merge hotfix '${branchName}' into ${config.masterBranch}`, branchName]);
 
       // 2. Tag hotfix
       const tagMsg = tagMessage || `Hotfix ${version}`;
@@ -172,10 +180,14 @@ export class GitFlowService {
 
       // 3. Merge into develop
       await gitRunner.run(repoPath, ['checkout', config.developBranch]);
-      await gitRunner.run(repoPath, ['merge', '--no-ff', '-m', `Merge hotfix '${branchName}' into ${config.developBranch}`, branchName]);
+      await gitRunner.run(repoPath, ['merge', '--no-ff', '--no-edit', '-m', `Merge hotfix '${branchName}' into ${config.developBranch}`, branchName]);
 
       // 4. Delete hotfix branch
-      await gitRunner.run(repoPath, ['branch', '-d', branchName]);
+      try {
+        await gitRunner.run(repoPath, ['branch', '-d', branchName]);
+      } catch {
+        await gitRunner.run(repoPath, ['branch', '-D', branchName]);
+      }
       return;
     }
   }
