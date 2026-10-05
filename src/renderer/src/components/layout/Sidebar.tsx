@@ -446,17 +446,11 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Footer Info with Active Branch Indicator */}
-      <div className="p-3 border-t border-zinc-200 bg-[#f4f4f5] text-[11px] text-zinc-600 flex items-center justify-between">
-        <div className="flex items-center space-x-1.5 min-w-0 pr-1">
+      <div className="p-2.5 px-3 border-t border-zinc-200 bg-[#f4f4f5] text-[11px] text-zinc-600 flex items-center">
+        <div className="flex items-center space-x-1.5 min-w-0">
           <span className="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" />
           <span className="truncate font-semibold text-zinc-800 font-mono text-[11px]">{status?.currentBranch || 'Ready'}</span>
         </div>
-        <button
-          onClick={() => setGitFlowModalOpen(true)}
-          className="text-[10px] text-zinc-700 hover:text-zinc-900 font-semibold uppercase tracking-wider"
-        >
-          Git Flow
-        </button>
       </div>
 
       {/* Branch Right-Click Context Menu */}

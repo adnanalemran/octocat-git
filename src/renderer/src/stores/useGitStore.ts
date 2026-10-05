@@ -18,6 +18,7 @@ export interface ProjectTabState {
   id: string;
   repoPath: string;
   repoName: string;
+  isNewTab?: boolean;
   activeView: 'graph' | 'changes';
   status: GitStatusSummary | null;
   commits: GitCommit[];
@@ -87,6 +88,8 @@ interface GitState {
   compareError: string | null;
 
   // Tab management actions
+  openNewTab: () => void;
+  openProjectFromNewTab: (repoPath: string) => Promise<void>;
   openTab: (repoPath: string) => Promise<void>;
   closeTab: (tabId: string) => void;
   closeOtherTabs: (tabId: string) => void;
@@ -153,9 +156,10 @@ interface GitState {
 
 const persistTabs = (tabs: ProjectTabState[], activeTabId: string | null) => {
   try {
-    const data = tabs.map(t => ({ id: t.id, repoPath: t.repoPath, repoName: t.repoName }));
+    const data = tabs.filter(t => !t.isNewTab && t.repoPath).map(t => ({ id: t.id, repoPath: t.repoPath, repoName: t.repoName }));
     localStorage.setItem('octocat_open_tabs', JSON.stringify(data));
-    if (activeTabId) {
+    const activeTab = tabs.find(t => t.id === activeTabId);
+    if (activeTabId && activeTab && !activeTab.isNewTab) {
       localStorage.setItem('octocat_active_tab_id', activeTabId);
     } else {
       localStorage.removeItem('octocat_active_tab_id');
@@ -287,17 +291,120 @@ export const useGitStore = create<GitState>((set, get) => ({
     try {
       const path = await gitClient.openDirectoryDialog();
       if (path) {
-        await get().openTab(path);
+        const { tabs, activeTabId } = get();
+        const current = tabs.find(t => t.id === activeTabId);
+        if (current?.isNewTab) {
+          await get().openProjectFromNewTab(path);
+        } else {
+          await get().openTab(path);
+        }
       }
     } catch (err: any) {
       set({ error: err.message || 'Failed to open repository' });
     }
   },
 
+  openNewTab: () => {
+    const { tabs, activeTabId } = get();
+    // If active tab is already an empty New Tab, just keep it active
+    const activeTab = tabs.find(t => t.id === activeTabId);
+    if (activeTab?.isNewTab) return;
+
+    // Snapshot current active tab state
+    let updatedTabs = tabs;
+    if (activeTabId) {
+      const currentActive = get();
+      updatedTabs = tabs.map(t => {
+        if (t.id === activeTabId) {
+          return {
+            ...t,
+            activeView: currentActive.activeView,
+            status: currentActive.status,
+            commits: currentActive.commits,
+            branches: currentActive.branches,
+            selectedCommit: currentActive.selectedCommit,
+            selectedCommitFiles: currentActive.selectedCommitFiles,
+            selectedFile: currentActive.selectedFile,
+            fileDiff: currentActive.fileDiff,
+            diffViewMode: currentActive.diffViewMode,
+            gitFlowConfig: currentActive.gitFlowConfig,
+            searchQuery: currentActive.searchQuery,
+          };
+        }
+        return t;
+      });
+    }
+
+    const newTabId = 'new-tab-' + Date.now();
+    const newTabEntry: ProjectTabState = {
+      id: newTabId,
+      repoPath: '',
+      repoName: 'New Tab',
+      isNewTab: true,
+      activeView: 'graph',
+      status: null,
+      commits: [],
+      branches: [],
+      selectedCommit: null,
+      selectedCommitFiles: [],
+      selectedFile: null,
+      fileDiff: null,
+      diffViewMode: 'unified',
+      gitFlowConfig: null,
+      searchQuery: '',
+      isLoading: false,
+      isSyncing: false,
+      error: null
+    };
+
+    set({
+      tabs: [...updatedTabs, newTabEntry],
+      activeTabId: newTabId,
+      repoPath: null,
+      repoName: 'New Tab',
+      status: null,
+      commits: [],
+      branches: [],
+      selectedCommit: null,
+      selectedCommitFiles: [],
+      selectedFile: null,
+      fileDiff: null,
+      gitFlowConfig: null,
+      error: null
+    });
+  },
+
+  openProjectFromNewTab: async (repoPath: string) => {
+    const normalizedPath = repoPath.trim();
+    const { tabs, activeTabId } = get();
+
+    // Check if this project is already open in another tab
+    const existing = tabs.find(
+      t => !t.isNewTab && t.repoPath.toLowerCase() === normalizedPath.toLowerCase()
+    );
+
+    if (existing) {
+      // If current tab is an empty New Tab, close it
+      const current = tabs.find(t => t.id === activeTabId);
+      if (current?.isNewTab) {
+        set({ tabs: tabs.filter(t => t.id !== activeTabId) });
+      }
+      // Switch directly to the already-open tab!
+      await get().switchTab(existing.id);
+    } else {
+      // Replace active New Tab with the newly selected repository
+      const current = tabs.find(t => t.id === activeTabId);
+      if (current?.isNewTab) {
+        set({ tabs: tabs.filter(t => t.id !== activeTabId) });
+      }
+      await get().loadRepo(normalizedPath);
+    }
+  },
+
   openTab: async (repoPath: string) => {
     const normalizedPath = repoPath.trim();
     const existing = get().tabs.find(
-      t => t.repoPath.toLowerCase() === normalizedPath.toLowerCase()
+      t => !t.isNewTab && t.repoPath.toLowerCase() === normalizedPath.toLowerCase()
     );
 
     if (existing) {
@@ -407,6 +514,26 @@ export const useGitStore = create<GitState>((set, get) => ({
     // 2. Locate target tab
     const targetTab = updatedTabs.find(t => t.id === tabId);
     if (!targetTab) return;
+
+    if (targetTab.isNewTab) {
+      set({
+        tabs: updatedTabs,
+        activeTabId: tabId,
+        repoPath: null,
+        repoName: 'New Tab',
+        status: null,
+        commits: [],
+        branches: [],
+        selectedCommit: null,
+        selectedCommitFiles: [],
+        selectedFile: null,
+        fileDiff: null,
+        gitFlowConfig: null,
+        error: null
+      });
+      persistTabs(updatedTabs, tabId);
+      return;
+    }
 
     // 3. Switch active state
     set({

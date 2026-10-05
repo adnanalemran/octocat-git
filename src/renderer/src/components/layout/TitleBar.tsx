@@ -11,7 +11,6 @@ import {
   ChevronDown, 
   Check, 
   Search,
-  GitFork,
   GitMerge,
   GitCompare
 } from 'lucide-react';
@@ -23,18 +22,16 @@ export const TitleBar: React.FC = () => {
   const {
     repoName,
     repoPath,
-    recentRepos,
+    tabs,
+    activeTabId,
     status,
     activeView,
     isSyncing,
     setActiveView,
-    openRepoDialog,
-    openTab,
     fetch,
     pull,
     push,
     setNewBranchModalOpen,
-    setGitFlowModalOpen,
     setMergeModalOpen,
     setCompareModalOpen,
     setCommandPaletteOpen,
@@ -42,18 +39,8 @@ export const TitleBar: React.FC = () => {
     setConsoleOpen
   } = useGitStore();
 
-  const [isRepoDropdownOpen, setIsRepoDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsRepoDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  const activeTab = tabs.find(t => t.id === activeTabId);
+  const showToolbar = Boolean(repoPath && !activeTab?.isNewTab);
 
   const totalChanges = status 
     ? (status.stagedFiles?.length || 0) + (status.unstagedFiles?.length || 0) + (status.untrackedFiles?.length || 0)
@@ -65,67 +52,24 @@ export const TitleBar: React.FC = () => {
       <TabBar />
 
       {/* Second Row: Project Navigation & Action Toolbar */}
-      {repoPath && (
+      {showToolbar && (
         <header className="h-10 bg-white border-b border-zinc-200 flex items-center justify-between px-3 text-xs select-none shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-          {/* Left: Active Repo Dropdown & View Switcher */}
+          {/* Left: Full Repository Folder Name & View Switcher */}
           <div className="flex items-center space-x-2.5">
-            {/* Active Repo Dropdown */}
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setIsRepoDropdownOpen(!isRepoDropdownOpen)}
-                className="flex items-center space-x-1.5 px-2.5 py-1 rounded bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-800 transition-colors"
-                title="Switch active repository"
-              >
-                <FolderGit2 className="w-3.5 h-3.5 text-zinc-600" />
-                <span className="max-w-[120px] truncate">{repoName || 'No Repository'}</span>
-                {status?.currentBranch && (
-                  <span className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-zinc-200/80 text-zinc-700 text-[11px]">
-                    <GitBranch className="w-3 h-3 text-zinc-600" />
-                    <span className="max-w-[85px] truncate font-mono">{status.currentBranch}</span>
-                  </span>
-                )}
-                <ChevronDown className="w-3 h-3 text-zinc-400 ml-0.5" />
-              </button>
-
-              {/* Repo Dropdown Menu */}
-              {isRepoDropdownOpen && (
-                <div className="absolute left-0 mt-1.5 w-72 rounded-lg bg-white border border-zinc-200 shadow-xl py-1 z-50 animate-in fade-in-50 zoom-in-95">
-                  <div className="px-3 py-1.5 text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">
-                    Recent Repositories
-                  </div>
-                  <div className="max-h-60 overflow-y-auto">
-                    {recentRepos.map((repo) => (
-                      <button
-                        key={repo.path}
-                        onClick={() => {
-                          openTab(repo.path);
-                          setIsRepoDropdownOpen(false);
-                        }}
-                        className="w-full flex items-center justify-between px-3 py-2 text-xs text-left hover:bg-zinc-50 transition-colors"
-                      >
-                        <div className="min-w-0 pr-2">
-                          <div className="font-medium text-zinc-900 truncate">{repo.name}</div>
-                          <div className="text-[10px] text-zinc-400 truncate">{repo.path}</div>
-                        </div>
-                        {repo.path === repoPath && (
-                          <Check className="w-3.5 h-3.5 text-zinc-900 flex-shrink-0" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="border-t border-zinc-100 mt-1 pt-1 px-1">
-                    <button
-                      onClick={() => {
-                        setIsRepoDropdownOpen(false);
-                        openRepoDialog();
-                      }}
-                      className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded text-xs text-zinc-700 hover:bg-zinc-100 font-medium transition-colors"
-                    >
-                      <Plus className="w-3.5 h-3.5 text-zinc-600" />
-                      <span>Open Local Repository...</span>
-                    </button>
-                  </div>
-                </div>
+            {/* Full Repository Folder Display (No Recent Projects dropdown) */}
+            <div 
+              className="flex items-center space-x-2 px-2.5 py-1 rounded bg-zinc-50 border border-zinc-200 text-xs text-zinc-800"
+              title={repoPath || repoName}
+            >
+              <FolderGit2 className="w-3.5 h-3.5 text-zinc-600 flex-shrink-0" />
+              <span className="font-semibold text-zinc-900 tracking-tight whitespace-nowrap">
+                {repoName}
+              </span>
+              {status?.currentBranch && (
+                <span className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-zinc-200/80 text-zinc-700 text-[11px] font-mono whitespace-nowrap">
+                  <GitBranch className="w-3 h-3 text-zinc-600" />
+                  <span>{status.currentBranch}</span>
+                </span>
               )}
             </div>
 
@@ -239,30 +183,20 @@ export const TitleBar: React.FC = () => {
                 <GitCompare className="w-3.5 h-3.5 text-purple-600" />
                 <span className="hidden xl:inline">Compare</span>
               </button>
-
-              {/* Git Flow Trigger */}
-              <button
-                onClick={() => setGitFlowModalOpen(true)}
-                title="Git Flow Workflow Actions"
-                className="flex items-center space-x-1.5 px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-white font-medium transition-colors text-xs ml-1"
-              >
-                <GitFork className="w-3.5 h-3.5 text-zinc-200" />
-                <span>Git Flow</span>
-              </button>
             </div>
           </div>
 
           {/* Right: External Launchers & Console Toggle */}
           <div className="flex items-center space-x-1">
             <button
-              onClick={() => gitClient.openInVSCode(repoPath)}
+              onClick={() => repoPath && gitClient.openInVSCode(repoPath)}
               title="Open repository in VS Code"
               className="p-1.5 rounded hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900 transition-colors"
             >
               <Code className="w-3.5 h-3.5" />
             </button>
             <button
-              onClick={() => gitClient.openInTerminal(repoPath)}
+              onClick={() => repoPath && gitClient.openInTerminal(repoPath)}
               title="Open PowerShell in repository"
               className="p-1.5 rounded hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900 transition-colors"
             >

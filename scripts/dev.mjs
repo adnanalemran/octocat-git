@@ -41,10 +41,11 @@ async function start() {
 
   // 3. Launch Electron
   console.log('🚀 Launching Electron...');
-  const electronPath = process.platform === 'win32' ? 'node_modules/.bin/electron.cmd' : 'node_modules/.bin/electron';
+  const electronPath = process.platform === 'win32' ? path.join(rootDir, 'node_modules', '.bin', 'electron.cmd') : path.join(rootDir, 'node_modules', '.bin', 'electron');
   const electronProcess = spawn(electronPath, ['.'], {
     cwd: rootDir,
     stdio: 'inherit',
+    shell: true,
     env: {
       ...process.env,
       VITE_DEV_SERVER_URL: 'http://localhost:5180'

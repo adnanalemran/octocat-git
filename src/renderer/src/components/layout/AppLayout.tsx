@@ -11,6 +11,7 @@ import { NewBranchModal } from '../NewBranchModal';
 import { GitFlowModal } from '../GitFlowModal';
 import { MergeBranchModal } from '../MergeBranchModal';
 import { BranchCompareModal } from '../BranchCompareModal';
+import { NewTabPage } from '../NewTabPage';
 import { useGitStore } from '../../stores/useGitStore';
 import { AlertCircle, X, FolderOpen, Loader2 } from 'lucide-react';
 
@@ -18,12 +19,17 @@ export const AppLayout: React.FC = () => {
   const { 
     init, 
     repoPath, 
+    tabs,
+    activeTabId,
     activeView, 
     error, 
     clearError, 
     isLoading, 
     openRepoDialog 
   } = useGitStore();
+
+  const activeTab = tabs.find(t => t.id === activeTabId);
+  const isNewTab = !repoPath || Boolean(activeTab?.isNewTab);
 
   // App Section Resizing State
   const [sidebarWidth, setSidebarWidth] = useState(256);
@@ -87,45 +93,28 @@ export const AppLayout: React.FC = () => {
 
       {/* Main Workspace */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Left Navigation Sidebar (Resizable) */}
-        <div style={{ width: `${sidebarWidth}px` }} className="h-full flex-shrink-0 overflow-hidden">
-          <Sidebar />
-        </div>
-
-        {/* Sidebar Resizer Handle */}
-        <div
-          onMouseDown={(e) => {
-            e.preventDefault();
-            isDraggingSidebarRef.current = true;
-            document.body.style.cursor = 'col-resize';
-            document.body.style.userSelect = 'none';
-          }}
-          className="w-1 hover:w-1.5 -mr-1 z-10 bg-transparent hover:bg-zinc-400 active:bg-zinc-600 cursor-col-resize transition-all select-none flex-shrink-0"
-          title="Drag to resize sidebar"
-        />
-
-        {/* Workspace Canvas / Center and Right Panels */}
-        {!repoPath ? (
-          /* Empty State: No repository open */
-          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center select-none bg-[#fafafa]">
-            <div className="w-14 h-14 rounded-xl bg-white border border-zinc-200 flex items-center justify-center mb-4 text-zinc-800 shadow-sm">
-              <FolderOpen className="w-7 h-7 stroke-[1.5]" />
-            </div>
-            <h2 className="text-base font-semibold text-zinc-900 mb-1">Welcome to Octocat</h2>
-            <p className="text-xs text-zinc-500 max-w-sm mb-5 leading-relaxed">
-              Open a local Git repository to visualize branches, commit history, and stage changes.
-            </p>
-            <button
-              onClick={() => openRepoDialog()}
-              className="flex items-center space-x-2 px-4 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-xs font-medium text-white transition-colors shadow-sm"
-            >
-              <FolderOpen className="w-4 h-4" />
-              <span>Open Repository</span>
-            </button>
-          </div>
+        {isNewTab ? (
+          <NewTabPage />
         ) : (
           /* Active Three-Panel Split */
           <div className="flex-1 flex overflow-hidden">
+            {/* Left Navigation Sidebar (Resizable) */}
+            <div style={{ width: `${sidebarWidth}px` }} className="h-full flex-shrink-0 overflow-hidden">
+              <Sidebar />
+            </div>
+
+            {/* Sidebar Resizer Handle */}
+            <div
+              onMouseDown={(e) => {
+                e.preventDefault();
+                isDraggingSidebarRef.current = true;
+                document.body.style.cursor = 'col-resize';
+                document.body.style.userSelect = 'none';
+              }}
+              className="w-1 hover:w-1.5 -mr-1 z-10 bg-transparent hover:bg-zinc-400 active:bg-zinc-600 cursor-col-resize transition-all select-none flex-shrink-0"
+              title="Drag to resize sidebar"
+            />
+
             {/* Center Panel: Commit Graph OR Changes view */}
             <div className="flex-1 h-full overflow-hidden border-r border-zinc-200">
               {activeView === 'graph' ? <CommitGraph /> : <WorkingChangesView />}
