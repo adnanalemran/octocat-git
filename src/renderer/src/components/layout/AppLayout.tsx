@@ -13,7 +13,7 @@ import { MergeBranchModal } from '../MergeBranchModal';
 import { BranchCompareModal } from '../BranchCompareModal';
 import { NewTabPage } from '../NewTabPage';
 import { useGitStore } from '../../stores/useGitStore';
-import { AlertCircle, X, FolderOpen, Loader2 } from 'lucide-react';
+import { AlertCircle, X, Loader2 } from 'lucide-react';
 
 export const AppLayout: React.FC = () => {
   const { 
@@ -24,8 +24,7 @@ export const AppLayout: React.FC = () => {
     activeView, 
     error, 
     clearError, 
-    isLoading, 
-    openRepoDialog 
+    isLoading 
   } = useGitStore();
 
   const activeTab = tabs.find(t => t.id === activeTabId);

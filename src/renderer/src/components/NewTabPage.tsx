@@ -8,10 +8,7 @@ import {
   Terminal, 
   Copy, 
   Check, 
-  GitBranch, 
-  Plus,
-  Layers,
-  Sparkles
+  Plus
 } from 'lucide-react';
 import { useGitStore } from '../stores/useGitStore';
 import { gitClient } from '../lib/gitClient';

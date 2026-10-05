@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 import { 
   GitBranch, 
   FolderGit2, 
@@ -8,8 +8,6 @@ import {
   Plus, 
   Terminal, 
   Code, 
-  ChevronDown, 
-  Check, 
   Search,
   GitMerge,
   GitCompare

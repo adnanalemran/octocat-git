@@ -11,10 +11,9 @@ import {
   Terminal, 
   Copy, 
   RotateCw,
-  FolderOpen,
-  Check,
-  ChevronLeft,
-  ChevronRight
+  Check, 
+  ChevronLeft, 
+  ChevronRight 
 } from 'lucide-react';
 import { useGitStore } from '../../stores/useGitStore';
 import { gitClient, isElectron } from '../../lib/gitClient';
@@ -29,9 +28,7 @@ export const TabBar: React.FC = () => {
     closeOtherTabs,
     closeTabsToTheRight,
     reorderTabs,
-    openRepoDialog,
     openNewTab,
-    openTab,
     nextTab,
     previousTab,
     switchToTabByIndex,
@@ -129,7 +126,7 @@ export const TabBar: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeTabId, tabs.length, openRepoDialog, closeTab, nextTab, previousTab, switchToTabByIndex]);
+  }, [activeTabId, tabs.length, openNewTab, closeTab, nextTab, previousTab, switchToTabByIndex]);
 
   // Horizontal mouse wheel scrolling for tab strip
   const handleWheel = (e: React.WheelEvent) => {
