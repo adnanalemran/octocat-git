@@ -14,8 +14,37 @@ import {
 } from '@shared/types';
 import { gitClient } from '../lib/gitClient';
 
+export interface ProjectTabState {
+  id: string;
+  repoPath: string;
+  repoName: string;
+  activeView: 'graph' | 'changes';
+  status: GitStatusSummary | null;
+  commits: GitCommit[];
+  branches: GitBranch[];
+  selectedCommit: GitCommit | null;
+  selectedCommitFiles: GitFileStatus[];
+  selectedFile: GitFileStatus | null;
+  fileDiff: GitFileDiff | null;
+  diffViewMode: 'split' | 'unified';
+  gitFlowConfig: GitFlowConfig | null;
+  searchQuery: string;
+  isLoading: boolean;
+  isSyncing: boolean;
+  error: string | null;
+  compareBaseBranch?: string;
+  compareSourceBranch?: string;
+  compareSummary?: GitBranchDiffSummary | null;
+  selectedCompareFile?: GitBranchCompareFile | null;
+  compareFileDiff?: GitFileDiff | null;
+}
+
 interface GitState {
-  // Repository
+  // Tabs & Multi-project
+  tabs: ProjectTabState[];
+  activeTabId: string | null;
+
+  // Active Repository State
   repoPath: string | null;
   repoName: string;
   recentRepos: GitRepositoryInfo[];
@@ -57,7 +86,18 @@ interface GitState {
   isComparing: boolean;
   compareError: string | null;
 
-  // Actions
+  // Tab management actions
+  openTab: (repoPath: string) => Promise<void>;
+  closeTab: (tabId: string) => void;
+  closeOtherTabs: (tabId: string) => void;
+  closeTabsToTheRight: (tabId: string) => void;
+  switchTab: (tabId: string) => Promise<void>;
+  reorderTabs: (startIndex: number, endIndex: number) => void;
+  nextTab: () => void;
+  previousTab: () => void;
+  switchToTabByIndex: (index: number) => void;
+
+  // Repository actions
   init: () => Promise<void>;
   openRepoDialog: () => Promise<void>;
   loadRepo: (path: string) => Promise<void>;
@@ -111,7 +151,22 @@ interface GitState {
   clearError: () => void;
 }
 
+const persistTabs = (tabs: ProjectTabState[], activeTabId: string | null) => {
+  try {
+    const data = tabs.map(t => ({ id: t.id, repoPath: t.repoPath, repoName: t.repoName }));
+    localStorage.setItem('octocat_open_tabs', JSON.stringify(data));
+    if (activeTabId) {
+      localStorage.setItem('octocat_active_tab_id', activeTabId);
+    } else {
+      localStorage.removeItem('octocat_active_tab_id');
+    }
+  } catch {}
+};
+
 export const useGitStore = create<GitState>((set, get) => ({
+  tabs: [],
+  activeTabId: null,
+
   repoPath: null,
   repoName: '',
   recentRepos: [],
@@ -157,13 +212,66 @@ export const useGitStore = create<GitState>((set, get) => ({
     });
 
     try {
-      const recents = await gitClient.getRecentRepositories();
+      const recents = await gitClient.getRecentRepositories().catch(() => []);
       set({ recentRepos: recents });
 
+      // Check saved tabs from localStorage
+      let savedTabs: { id: string; repoPath: string; repoName: string }[] = [];
+      let savedActiveId: string | null = null;
+      try {
+        const raw = localStorage.getItem('octocat_open_tabs');
+        if (raw) savedTabs = JSON.parse(raw);
+        savedActiveId = localStorage.getItem('octocat_active_tab_id');
+      } catch {}
+
+      if (savedTabs && savedTabs.length > 0) {
+        // Validate saved repository paths
+        const validTabs: { id: string; repoPath: string; repoName: string }[] = [];
+        for (const t of savedTabs) {
+          const isValid = await gitClient.validateRepository(t.repoPath).catch(() => false);
+          if (isValid) {
+            validTabs.push(t);
+          }
+        }
+
+        if (validTabs.length > 0) {
+          const activeTabCandidate = validTabs.find(t => t.id === savedActiveId) || validTabs[0];
+          const initialTabs: ProjectTabState[] = validTabs.map(t => ({
+            id: t.id,
+            repoPath: t.repoPath,
+            repoName: t.repoName,
+            activeView: 'graph',
+            status: null,
+            commits: [],
+            branches: [],
+            selectedCommit: null,
+            selectedCommitFiles: [],
+            selectedFile: null,
+            fileDiff: null,
+            diffViewMode: 'unified',
+            gitFlowConfig: null,
+            searchQuery: '',
+            isLoading: t.id === activeTabCandidate.id,
+            isSyncing: false,
+            error: null
+          }));
+
+          set({
+            tabs: initialTabs,
+            activeTabId: activeTabCandidate.id,
+            repoPath: activeTabCandidate.repoPath,
+            repoName: activeTabCandidate.repoName
+          });
+
+          await get().loadRepo(activeTabCandidate.repoPath);
+          return;
+        }
+      }
+
+      // Fallback: If no saved tabs, load first recent repo or default
       if (recents.length > 0) {
         await get().loadRepo(recents[0].path);
       } else {
-        // Try fallback to current directory
         const defaultPath = 'C:\\Projects\\gitflow';
         const isValid = await gitClient.validateRepository(defaultPath).catch(() => false);
         if (isValid) {
@@ -179,31 +287,321 @@ export const useGitStore = create<GitState>((set, get) => ({
     try {
       const path = await gitClient.openDirectoryDialog();
       if (path) {
-        await get().loadRepo(path);
+        await get().openTab(path);
       }
     } catch (err: any) {
       set({ error: err.message || 'Failed to open repository' });
     }
   },
 
+  openTab: async (repoPath: string) => {
+    const normalizedPath = repoPath.trim();
+    const existing = get().tabs.find(
+      t => t.repoPath.toLowerCase() === normalizedPath.toLowerCase()
+    );
+
+    if (existing) {
+      await get().switchTab(existing.id);
+    } else {
+      await get().loadRepo(normalizedPath);
+    }
+  },
+
+  closeTab: (tabId: string) => {
+    const { tabs, activeTabId } = get();
+    const tabIndex = tabs.findIndex(t => t.id === tabId);
+    if (tabIndex === -1) return;
+
+    const remainingTabs = tabs.filter(t => t.id !== tabId);
+
+    if (activeTabId === tabId) {
+      if (remainingTabs.length > 0) {
+        const nextIndex = Math.min(tabIndex, remainingTabs.length - 1);
+        const nextTab = remainingTabs[nextIndex];
+        set({ tabs: remainingTabs });
+        persistTabs(remainingTabs, nextTab.id);
+        get().switchTab(nextTab.id);
+      } else {
+        // Closed last tab: return to clean empty state
+        set({
+          tabs: [],
+          activeTabId: null,
+          repoPath: null,
+          repoName: '',
+          status: null,
+          commits: [],
+          branches: [],
+          selectedCommit: null,
+          selectedCommitFiles: [],
+          selectedFile: null,
+          fileDiff: null,
+          gitFlowConfig: null,
+          error: null
+        });
+        persistTabs([], null);
+      }
+    } else {
+      set({ tabs: remainingTabs });
+      persistTabs(remainingTabs, activeTabId);
+    }
+  },
+
+  closeOtherTabs: (tabId: string) => {
+    const { tabs } = get();
+    const keepTab = tabs.find(t => t.id === tabId);
+    if (!keepTab) return;
+
+    set({ tabs: [keepTab] });
+    persistTabs([keepTab], keepTab.id);
+    get().switchTab(tabId);
+  },
+
+  closeTabsToTheRight: (tabId: string) => {
+    const { tabs, activeTabId } = get();
+    const index = tabs.findIndex(t => t.id === tabId);
+    if (index === -1) return;
+
+    const remainingTabs = tabs.slice(0, index + 1);
+    const activeRemains = remainingTabs.some(t => t.id === activeTabId);
+    const newActiveId = activeRemains ? activeTabId! : tabId;
+
+    set({ tabs: remainingTabs });
+    persistTabs(remainingTabs, newActiveId);
+
+    if (!activeRemains) {
+      get().switchTab(tabId);
+    }
+  },
+
+  switchTab: async (tabId: string) => {
+    const { tabs, activeTabId } = get();
+    if (activeTabId === tabId) return;
+
+    // 1. Snapshot current active tab state
+    const currentActive = get();
+    const updatedTabs = tabs.map(tab => {
+      if (tab.id === activeTabId) {
+        return {
+          ...tab,
+          activeView: currentActive.activeView,
+          status: currentActive.status,
+          commits: currentActive.commits,
+          branches: currentActive.branches,
+          selectedCommit: currentActive.selectedCommit,
+          selectedCommitFiles: currentActive.selectedCommitFiles,
+          selectedFile: currentActive.selectedFile,
+          fileDiff: currentActive.fileDiff,
+          diffViewMode: currentActive.diffViewMode,
+          gitFlowConfig: currentActive.gitFlowConfig,
+          searchQuery: currentActive.searchQuery,
+          compareBaseBranch: currentActive.compareBaseBranch,
+          compareSourceBranch: currentActive.compareSourceBranch,
+          compareSummary: currentActive.compareSummary,
+          selectedCompareFile: currentActive.selectedCompareFile,
+          compareFileDiff: currentActive.compareFileDiff
+        };
+      }
+      return tab;
+    });
+
+    // 2. Locate target tab
+    const targetTab = updatedTabs.find(t => t.id === tabId);
+    if (!targetTab) return;
+
+    // 3. Switch active state
+    set({
+      tabs: updatedTabs,
+      activeTabId: tabId,
+      repoPath: targetTab.repoPath,
+      repoName: targetTab.repoName,
+      activeView: targetTab.activeView || 'graph',
+      status: targetTab.status,
+      commits: targetTab.commits || [],
+      branches: targetTab.branches || [],
+      selectedCommit: targetTab.selectedCommit || null,
+      selectedCommitFiles: targetTab.selectedCommitFiles || [],
+      selectedFile: targetTab.selectedFile || null,
+      fileDiff: targetTab.fileDiff || null,
+      diffViewMode: targetTab.diffViewMode || 'unified',
+      gitFlowConfig: targetTab.gitFlowConfig || null,
+      searchQuery: targetTab.searchQuery || '',
+      compareBaseBranch: targetTab.compareBaseBranch || 'main',
+      compareSourceBranch: targetTab.compareSourceBranch || 'develop',
+      compareSummary: targetTab.compareSummary || null,
+      selectedCompareFile: targetTab.selectedCompareFile || null,
+      compareFileDiff: targetTab.compareFileDiff || null,
+      error: null
+    });
+
+    persistTabs(updatedTabs, tabId);
+
+    // 4. If target tab has no commits loaded yet, perform full refresh
+    if (!targetTab.commits || targetTab.commits.length === 0) {
+      await get().refreshAll();
+    } else {
+      get().refreshStatus().catch(() => {});
+    }
+  },
+
+  reorderTabs: (startIndex: number, endIndex: number) => {
+    const { tabs, activeTabId } = get();
+    if (
+      startIndex === endIndex || 
+      startIndex < 0 || 
+      endIndex < 0 || 
+      startIndex >= tabs.length || 
+      endIndex >= tabs.length
+    ) {
+      return;
+    }
+
+    const reordered = [...tabs];
+    const [removed] = reordered.splice(startIndex, 1);
+    reordered.splice(endIndex, 0, removed);
+
+    set({ tabs: reordered });
+    persistTabs(reordered, activeTabId);
+  },
+
+  nextTab: () => {
+    const { tabs, activeTabId } = get();
+    if (tabs.length <= 1) return;
+    const currentIndex = tabs.findIndex(t => t.id === activeTabId);
+    const nextIndex = (currentIndex + 1) % tabs.length;
+    get().switchTab(tabs[nextIndex].id);
+  },
+
+  previousTab: () => {
+    const { tabs, activeTabId } = get();
+    if (tabs.length <= 1) return;
+    const currentIndex = tabs.findIndex(t => t.id === activeTabId);
+    const prevIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    get().switchTab(tabs[prevIndex].id);
+  },
+
+  switchToTabByIndex: (index: number) => {
+    const { tabs } = get();
+    if (index >= 0 && index < tabs.length) {
+      get().switchTab(tabs[index].id);
+    }
+  },
+
   loadRepo: async (repoPath: string) => {
-    set({ isLoading: true, error: null });
-    const name = repoPath.split(/[\\/]/).filter(Boolean).pop() || repoPath;
+    const normalizedPath = repoPath.trim();
+    const name = normalizedPath.split(/[\\/]/).filter(Boolean).pop() || normalizedPath;
+    const tabId = normalizedPath.toLowerCase();
+
+    const { tabs, activeTabId } = get();
+
+    // Snapshot previous active tab before loading
+    let currentTabs = tabs;
+    if (activeTabId && activeTabId !== tabId) {
+      currentTabs = tabs.map(t => {
+        if (t.id === activeTabId) {
+          return {
+            ...t,
+            activeView: get().activeView,
+            status: get().status,
+            commits: get().commits,
+            branches: get().branches,
+            selectedCommit: get().selectedCommit,
+            selectedCommitFiles: get().selectedCommitFiles,
+            selectedFile: get().selectedFile,
+            fileDiff: get().fileDiff,
+            diffViewMode: get().diffViewMode,
+            gitFlowConfig: get().gitFlowConfig,
+            searchQuery: get().searchQuery,
+            compareBaseBranch: get().compareBaseBranch,
+            compareSourceBranch: get().compareSourceBranch,
+            compareSummary: get().compareSummary,
+            selectedCompareFile: get().selectedCompareFile,
+            compareFileDiff: get().compareFileDiff
+          };
+        }
+        return t;
+      });
+    }
+
+    const existingIndex = currentTabs.findIndex(
+      t => t.id === tabId || t.repoPath.toLowerCase() === normalizedPath.toLowerCase()
+    );
+
+    const targetTabId = existingIndex >= 0 ? currentTabs[existingIndex].id : tabId;
+
+    let initialTabs: ProjectTabState[];
+    if (existingIndex >= 0) {
+      initialTabs = currentTabs.map((t, idx) => 
+        idx === existingIndex ? { ...t, isLoading: true, error: null } : t
+      );
+    } else {
+      initialTabs = [
+        ...currentTabs,
+        {
+          id: tabId,
+          repoPath: normalizedPath,
+          repoName: name,
+          activeView: 'graph',
+          status: null,
+          commits: [],
+          branches: [],
+          selectedCommit: null,
+          selectedCommitFiles: [],
+          selectedFile: null,
+          fileDiff: null,
+          diffViewMode: 'unified',
+          gitFlowConfig: null,
+          searchQuery: '',
+          isLoading: true,
+          isSyncing: false,
+          error: null,
+          compareBaseBranch: 'main',
+          compareSourceBranch: 'develop',
+          compareSummary: null,
+          selectedCompareFile: null,
+          compareFileDiff: null
+        }
+      ];
+    }
+
+    set({
+      tabs: initialTabs,
+      activeTabId: targetTabId,
+      repoPath: normalizedPath,
+      repoName: name,
+      isLoading: true,
+      error: null
+    });
 
     try {
       const [status, commits, branches, recents, gitFlowConfig] = await Promise.all([
-        gitClient.getStatus(repoPath).catch(() => null),
-        gitClient.getCommits(repoPath, 150).catch(() => []),
-        gitClient.getBranches(repoPath).catch(() => []),
+        gitClient.getStatus(normalizedPath).catch(() => null),
+        gitClient.getCommits(normalizedPath, 150).catch(() => []),
+        gitClient.getBranches(normalizedPath).catch(() => []),
         gitClient.getRecentRepositories().catch(() => []),
-        gitClient.getGitFlowConfig(repoPath).catch(() => null)
+        gitClient.getGitFlowConfig(normalizedPath).catch(() => null)
       ]);
 
       const initialCommit = commits.length > 0 ? commits[0] : null;
 
+      const finalTabs = get().tabs.map(t => {
+        if (t.id === targetTabId) {
+          return {
+            ...t,
+            repoName: name,
+            status,
+            commits,
+            branches,
+            gitFlowConfig,
+            selectedCommit: initialCommit,
+            isLoading: false,
+            error: null
+          };
+        }
+        return t;
+      });
+
       set({
-        repoPath,
-        repoName: name,
+        tabs: finalTabs,
         status,
         commits,
         branches,
@@ -213,16 +611,22 @@ export const useGitStore = create<GitState>((set, get) => ({
         isLoading: false
       });
 
+      persistTabs(finalTabs, targetTabId);
+
       if (initialCommit) {
         get().selectCommit(initialCommit);
       }
     } catch (err: any) {
-      set({ isLoading: false, error: err.message || 'Failed to load repository data' });
+      set({ 
+        isLoading: false, 
+        error: err.message || 'Failed to load repository data',
+        tabs: get().tabs.map(t => t.id === targetTabId ? { ...t, isLoading: false, error: err.message } : t)
+      });
     }
   },
 
   refreshAll: async () => {
-    const { repoPath } = get();
+    const { repoPath, activeTabId } = get();
     if (!repoPath) return;
 
     try {
@@ -233,37 +637,70 @@ export const useGitStore = create<GitState>((set, get) => ({
         gitClient.getGitFlowConfig(repoPath).catch(() => null)
       ]);
 
-      set({ status, commits, branches, gitFlowConfig });
+      set(state => ({
+        status,
+        commits,
+        branches,
+        gitFlowConfig,
+        tabs: state.tabs.map(t => 
+          t.id === activeTabId 
+            ? { ...t, status, commits, branches, gitFlowConfig } 
+            : t
+        )
+      }));
     } catch (err: any) {
       console.error('Failed to refresh:', err);
     }
   },
 
   refreshGitFlowConfig: async () => {
-    const { repoPath } = get();
+    const { repoPath, activeTabId } = get();
     if (!repoPath) return;
     try {
       const gitFlowConfig = await gitClient.getGitFlowConfig(repoPath);
-      set({ gitFlowConfig });
+      set(state => ({
+        gitFlowConfig,
+        tabs: state.tabs.map(t => t.id === activeTabId ? { ...t, gitFlowConfig } : t)
+      }));
     } catch (err: any) {
       console.error('Failed to get GitFlow config:', err);
     }
   },
 
   refreshStatus: async () => {
-    const { repoPath } = get();
+    const { repoPath, activeTabId } = get();
     if (!repoPath) return;
     try {
       const status = await gitClient.getStatus(repoPath);
-      set({ status });
+      set(state => ({
+        status,
+        tabs: state.tabs.map(t => t.id === activeTabId ? { ...t, status } : t)
+      }));
     } catch (err: any) {
       console.error('Failed to refresh status:', err);
     }
   },
 
-  setActiveView: (activeView) => set({ activeView }),
-  setSearchQuery: (searchQuery) => set({ searchQuery }),
-  setDiffViewMode: (diffViewMode) => set({ diffViewMode }),
+  setActiveView: (activeView) => {
+    set(state => ({
+      activeView,
+      tabs: state.tabs.map(t => t.id === state.activeTabId ? { ...t, activeView } : t)
+    }));
+  },
+
+  setSearchQuery: (searchQuery) => {
+    set(state => ({
+      searchQuery,
+      tabs: state.tabs.map(t => t.id === state.activeTabId ? { ...t, searchQuery } : t)
+    }));
+  },
+
+  setDiffViewMode: (diffViewMode) => {
+    set(state => ({
+      diffViewMode,
+      tabs: state.tabs.map(t => t.id === state.activeTabId ? { ...t, diffViewMode } : t)
+    }));
+  },
 
   selectCommit: async (commit) => {
     const { repoPath } = get();
