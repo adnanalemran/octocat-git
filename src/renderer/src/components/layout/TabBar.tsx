@@ -212,16 +212,16 @@ export const TabBar: React.FC = () => {
   return (
     <div 
       onDoubleClick={handleHeaderDoubleClick}
-      className="h-[38px] chrome-tab-strip border-b border-zinc-300 flex items-stretch select-none app-drag-region relative z-50 text-xs font-sans"
+      className="h-[38px] chrome-tab-strip border-b border-black/[0.12] flex items-stretch select-none app-drag-region relative z-50 text-xs font-sans bg-[#dee1e6]"
     >
       {/* Left: App Brand - Draggable Window Header Region */}
       <div 
         id="brand-drag-area"
-        className="flex items-center pl-3 pr-2.5 space-x-2 app-drag-region flex-shrink-0 cursor-default select-none"
+        className="flex items-center pl-3 pr-3 space-x-2 app-drag-region flex-shrink-0 cursor-default select-none my-auto"
         title="Octocat - Drag to move window"
       >
         <img src={logoImg} alt="Octocat" className="w-4 h-4 object-contain rounded pointer-events-none" />
-        <span className="font-semibold text-xs text-zinc-800 tracking-tight hidden sm:inline pointer-events-none">
+        <span className="font-semibold text-xs text-zinc-700 tracking-tight hidden sm:inline pointer-events-none">
           Octocat
         </span>
       </div>
@@ -230,7 +230,7 @@ export const TabBar: React.FC = () => {
       {canScrollLeft && (
         <button
           onClick={() => scrollTabs('left')}
-          className="h-6 w-5 mb-1.5 self-end flex items-center justify-center text-zinc-500 hover:text-zinc-800 hover:bg-zinc-300/60 rounded transition-colors flex-shrink-0 app-no-drag"
+          className="h-6 w-5 mb-1.5 self-end flex items-center justify-center text-zinc-500 hover:text-zinc-800 hover:bg-black/[0.06] rounded transition-colors flex-shrink-0 app-no-drag"
           title="Scroll tabs left"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
@@ -253,7 +253,7 @@ export const TabBar: React.FC = () => {
           const isDraggingThis = draggedTabIndex === index;
           const isOverThis = dragOverTabIndex === index;
 
-          // In Chrome, vertical divider between tab[i-1] and tab[i] hides if either is active or hovered
+          // Vertical divider between tab[i-1] and tab[i] hides if either is active or hovered
           const hideDivider = 
             index === 0 || 
             isActive || 
@@ -267,7 +267,7 @@ export const TabBar: React.FC = () => {
               {index > 0 && (
                 <div 
                   className={`w-[1px] h-3.5 self-center flex-shrink-0 transition-opacity duration-150 ${
-                    hideDivider ? 'opacity-0' : 'bg-zinc-300/90'
+                    hideDivider ? 'opacity-0' : 'bg-black/[0.15]'
                   }`} 
                 />
               )}
@@ -292,13 +292,13 @@ export const TabBar: React.FC = () => {
                 onContextMenu={(e) => handleContextMenu(e, tab.id, tab.repoPath)}
                 title={`${tab.repoName} — ${tab.repoPath}`}
                 className={`
-                  group chrome-tab app-no-drag relative flex items-center h-[34px] min-w-[120px] max-w-[320px] px-3 cursor-pointer select-none transition-all
+                  group chrome-tab app-no-drag relative flex items-center h-[34px] min-w-[125px] max-w-[240px] px-3 cursor-pointer select-none transition-all
                   ${isActive 
-                    ? 'chrome-tab-active z-20 font-medium' 
-                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/70 rounded-t-[7px] z-10'
+                    ? 'chrome-tab-active z-20 font-medium text-zinc-900 bg-white shadow-sm' 
+                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-[#d5d8dc] rounded-t-[8px] z-10'
                   }
                   ${isDraggingThis ? 'opacity-35 scale-95' : ''}
-                  ${isOverThis && !isDraggingThis ? 'border-l-2 border-zinc-800' : ''}
+                  ${isOverThis && !isDraggingThis ? 'border-l-2 border-blue-500' : ''}
                 `}
               >
                 {/* Tab Icon: Loader or Plus for New Tab or Git Folder */}
@@ -314,16 +314,16 @@ export const TabBar: React.FC = () => {
 
                 {/* Tab Title (Repo Name) */}
                 <div className="flex-1 min-w-0 flex items-center space-x-1.5 overflow-hidden pointer-events-none">
-                  <span className={`truncate text-xs tracking-tight ${tab.isNewTab ? 'text-zinc-700 font-medium' : 'font-medium'}`} title={tab.repoName}>
+                  <span className={`truncate text-xs ${tab.isNewTab ? 'text-zinc-700 font-medium' : 'font-medium'}`} title={tab.repoName}>
                     {tab.repoName}
                   </span>
 
                   {/* Branch Badge (if known) */}
                   {!tab.isNewTab && tab.status?.currentBranch && (
-                    <span className={`text-[10px] font-mono px-1 py-0.2 rounded truncate max-w-[65px] ${
+                    <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded truncate max-w-[65px] ${
                       isActive 
-                        ? 'bg-zinc-100 text-zinc-700 border border-zinc-200/80' 
-                        : 'bg-zinc-200/80 text-zinc-600'
+                        ? 'bg-zinc-100 text-zinc-700 border border-black/[0.08]' 
+                        : 'bg-black/[0.06] text-zinc-600'
                     }`}>
                       {tab.status.currentBranch}
                     </span>
@@ -348,8 +348,8 @@ export const TabBar: React.FC = () => {
                   className={`
                     ml-1.5 w-4.5 h-4.5 rounded-full flex items-center justify-center transition-colors flex-shrink-0 app-no-drag
                     ${isActive 
-                      ? 'text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/80' 
-                      : 'opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-300/80'
+                      ? 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200' 
+                      : 'opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-300/70'
                     }
                   `}
                 >
@@ -360,12 +360,12 @@ export const TabBar: React.FC = () => {
           );
         })}
 
-        {/* New Tab "+" Button */}
+        {/* New Tab "+" Button (Chrome Style) */}
         <div className="relative mb-1 ml-1 app-no-drag flex-shrink-0">
           <button
             onClick={() => openNewTab()}
-            title="New project tab (Ctrl+T)"
-            className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-zinc-300/80 active:bg-zinc-300 text-zinc-600 hover:text-zinc-900 transition-colors"
+            title="New tab (Ctrl+T)"
+            className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-black/[0.08] active:bg-black/[0.14] text-zinc-600 hover:text-zinc-900 transition-colors"
           >
             <Plus className="w-4 h-4 stroke-[2]" />
           </button>
@@ -376,42 +376,42 @@ export const TabBar: React.FC = () => {
       {canScrollRight && (
         <button
           onClick={() => scrollTabs('right')}
-          className="h-6 w-5 mb-1.5 self-end flex items-center justify-center text-zinc-500 hover:text-zinc-800 hover:bg-zinc-300/60 rounded transition-colors flex-shrink-0 app-no-drag"
+          className="h-6 w-5 mb-1.5 self-end flex items-center justify-center text-zinc-500 hover:text-zinc-800 hover:bg-black/[0.06] rounded transition-colors flex-shrink-0 app-no-drag"
           title="Scroll tabs right"
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
       )}
 
-      {/* Dedicated Chrome Draggable Window Header Region (Fills all space between tabs and window controls!) */}
+      {/* Dedicated Draggable Window Header Region (Fills all space between tabs and window controls!) */}
       <div 
         id="tab-drag-area"
         className="flex-1 h-full app-drag-region min-w-[24px] cursor-default"
         title="Double-click to toggle maximize"
       />
 
-      {/* Right: Native Window Controls */}
-      <div className="flex items-center space-x-0.5 pl-2 pr-1 app-no-drag flex-shrink-0">
+      {/* Right: Window Controls (Standard Windows / Chrome style) */}
+      <div className="flex items-center app-no-drag flex-shrink-0 h-full">
         {isElectron && (
-          <div className="flex items-center">
+          <div className="flex items-center h-full">
             <button
               onClick={() => gitClient.minimizeWindow()}
               title="Minimize"
-              className="w-10 h-7 flex items-center justify-center hover:bg-zinc-300/70 text-zinc-600 hover:text-zinc-900 transition-colors rounded"
+              className="w-11 h-full flex items-center justify-center hover:bg-black/[0.06] text-zinc-600 hover:text-zinc-900 transition-colors"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => gitClient.maximizeWindow()}
               title="Maximize"
-              className="w-10 h-7 flex items-center justify-center hover:bg-zinc-300/70 text-zinc-600 hover:text-zinc-900 transition-colors rounded"
+              className="w-11 h-full flex items-center justify-center hover:bg-black/[0.06] text-zinc-600 hover:text-zinc-900 transition-colors"
             >
-              <Square className="w-2.5 h-2.5" />
+              <Square className="w-3 h-3" />
             </button>
             <button
               onClick={() => gitClient.closeWindow()}
               title="Close"
-              className="w-10 h-7 flex items-center justify-center hover:bg-rose-600 hover:text-white text-zinc-600 transition-colors rounded"
+              className="w-11 h-full flex items-center justify-center hover:bg-[#e81123] hover:text-white text-zinc-600 transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -424,24 +424,24 @@ export const TabBar: React.FC = () => {
         <div
           ref={contextMenuRef}
           style={{ top: contextMenu.y, left: contextMenu.x }}
-          className="fixed w-52 rounded-lg bg-white border border-zinc-200 shadow-xl py-1 z-50 animate-in fade-in-50 zoom-in-95 text-xs text-zinc-700"
+          className="fixed w-52 rounded-xl bg-white/95 backdrop-blur-md border border-black/[0.1] shadow-macos-modal p-1 z-50 animate-in fade-in-50 zoom-in-95 text-xs text-zinc-700"
         >
           <button
             onClick={() => {
               closeTab(contextMenu.tabId);
               setContextMenu(null);
             }}
-            className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-zinc-100 transition-colors text-left"
+            className="w-full flex items-center justify-between px-2.5 py-1.5 hover:bg-[#007aff] hover:text-white transition-colors text-left rounded-md group/item"
           >
             <span>Close Tab</span>
-            <span className="text-[10px] text-zinc-400 font-mono">Ctrl+W</span>
+            <span className="text-[10px] text-zinc-400 group-hover/item:text-white/80 font-mono">Ctrl+W</span>
           </button>
           <button
             onClick={() => {
               closeOtherTabs(contextMenu.tabId);
               setContextMenu(null);
             }}
-            className="w-full flex items-center px-3 py-1.5 hover:bg-zinc-100 transition-colors text-left"
+            className="w-full flex items-center px-2.5 py-1.5 hover:bg-[#007aff] hover:text-white transition-colors text-left rounded-md"
           >
             <span>Close Other Tabs</span>
           </button>
@@ -450,48 +450,48 @@ export const TabBar: React.FC = () => {
               closeTabsToTheRight(contextMenu.tabId);
               setContextMenu(null);
             }}
-            className="w-full flex items-center px-3 py-1.5 hover:bg-zinc-100 transition-colors text-left"
+            className="w-full flex items-center px-2.5 py-1.5 hover:bg-[#007aff] hover:text-white transition-colors text-left rounded-md"
           >
             <span>Close Tabs to the Right</span>
           </button>
 
-          <div className="border-t border-zinc-100 my-1" />
+          <div className="border-t border-black/[0.06] my-1" />
 
           <button
             onClick={() => {
               refreshAll();
               setContextMenu(null);
             }}
-            className="w-full flex items-center space-x-2 px-3 py-1.5 hover:bg-zinc-100 transition-colors text-left"
+            className="w-full flex items-center space-x-2 px-2.5 py-1.5 hover:bg-[#007aff] hover:text-white transition-colors text-left rounded-md group/item"
           >
-            <RotateCw className="w-3.5 h-3.5 text-zinc-500" />
+            <RotateCw className="w-3.5 h-3.5 text-zinc-500 group-hover/item:text-white" />
             <span>Reload Repository</span>
           </button>
 
           <button
             onClick={() => handleCopyPath(contextMenu.repoPath)}
-            className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-zinc-100 transition-colors text-left"
+            className="w-full flex items-center justify-between px-2.5 py-1.5 hover:bg-[#007aff] hover:text-white transition-colors text-left rounded-md group/item"
           >
             <div className="flex items-center space-x-2">
               {copiedPath ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <Check className="w-3.5 h-3.5 text-emerald-600 group-hover/item:text-white" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-zinc-500" />
+                <Copy className="w-3.5 h-3.5 text-zinc-500 group-hover/item:text-white" />
               )}
               <span>{copiedPath ? 'Copied!' : 'Copy Path'}</span>
             </div>
           </button>
 
-          <div className="border-t border-zinc-100 my-1" />
+          <div className="border-t border-black/[0.06] my-1" />
 
           <button
             onClick={() => {
               gitClient.openInVSCode(contextMenu.repoPath);
               setContextMenu(null);
             }}
-            className="w-full flex items-center space-x-2 px-3 py-1.5 hover:bg-zinc-100 transition-colors text-left"
+            className="w-full flex items-center space-x-2 px-2.5 py-1.5 hover:bg-[#007aff] hover:text-white transition-colors text-left rounded-md group/item"
           >
-            <Code className="w-3.5 h-3.5 text-zinc-500" />
+            <Code className="w-3.5 h-3.5 text-zinc-500 group-hover/item:text-white" />
             <span>Open in VS Code</span>
           </button>
           <button
@@ -499,9 +499,9 @@ export const TabBar: React.FC = () => {
               gitClient.openInTerminal(contextMenu.repoPath);
               setContextMenu(null);
             }}
-            className="w-full flex items-center space-x-2 px-3 py-1.5 hover:bg-zinc-100 transition-colors text-left"
+            className="w-full flex items-center space-x-2 px-2.5 py-1.5 hover:bg-[#007aff] hover:text-white transition-colors text-left rounded-md group/item"
           >
-            <Terminal className="w-3.5 h-3.5 text-zinc-500" />
+            <Terminal className="w-3.5 h-3.5 text-zinc-500 group-hover/item:text-white" />
             <span>Open in PowerShell</span>
           </button>
         </div>

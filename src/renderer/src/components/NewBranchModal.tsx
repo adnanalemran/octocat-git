@@ -37,31 +37,31 @@ export const NewBranchModal: React.FC = () => {
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 select-none animate-in fade-in-20"
+      className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[4px] flex items-center justify-center p-4 select-none animate-in fade-in-20"
       onClick={() => setNewBranchModalOpen(false)}
     >
       <div 
-        className="w-full max-w-md bg-white border border-zinc-200 rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95"
+        className="w-full max-w-md bg-white border border-black/[0.12] rounded-2xl shadow-macos-modal overflow-hidden animate-in zoom-in-95"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-[#fafafa]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.08] bg-[#fbfbfb]">
           <div className="flex items-center space-x-2">
             <GitBranch className="w-4 h-4 text-zinc-700" />
-            <h3 className="text-sm font-semibold text-zinc-900">Create New Branch</h3>
+            <h3 className="text-sm font-semibold text-zinc-900 tracking-tight">Create New Branch</h3>
           </div>
           <button
             onClick={() => setNewBranchModalOpen(false)}
-            className="p-1 rounded text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
+            className="macos-btn p-1 text-zinc-400 hover:text-zinc-700"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {/* Form */}
         <form onSubmit={handleCreate} className="p-5 space-y-4">
           {error && (
-            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
+            <div className="p-3 rounded-lg bg-[#ff3b30]/10 border border-[#ff3b30]/20 text-xs text-[#a8140c]">
               {error}
             </div>
           )}
@@ -79,7 +79,7 @@ export const NewBranchModal: React.FC = () => {
                 setBranchName(e.target.value);
                 setError(null);
               }}
-              className="w-full px-3 py-2 bg-white border border-zinc-300 rounded-lg text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-500 transition-colors"
+              className="macos-input w-full px-3 py-2 text-xs font-mono"
             />
           </div>
 
@@ -90,7 +90,7 @@ export const NewBranchModal: React.FC = () => {
             <select
               value={startPoint}
               onChange={(e) => setStartPoint(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-zinc-300 rounded-lg text-xs text-zinc-900 focus:outline-none focus:border-zinc-500 transition-colors"
+              className="macos-input w-full px-3 py-2 text-xs font-mono"
             >
               <option value="HEAD">Current HEAD ({status?.currentBranch || 'HEAD'})</option>
               {branches.filter(b => !b.isRemote).map((b) => (
@@ -102,18 +102,18 @@ export const NewBranchModal: React.FC = () => {
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end space-x-2 pt-3 border-t border-zinc-200">
+          <div className="flex items-center justify-end space-x-2 pt-3 border-t border-black/[0.08]">
             <button
               type="button"
               onClick={() => setNewBranchModalOpen(false)}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+              className="macos-btn px-3 py-1.5"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!branchName.trim() || isLoading}
-              className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-xs font-medium text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="macos-btn-primary px-4 py-1.5 space-x-1.5"
             >
               <span>Create Branch</span>
               <ArrowRight className="w-3.5 h-3.5" />

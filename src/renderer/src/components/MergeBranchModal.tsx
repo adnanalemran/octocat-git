@@ -59,41 +59,41 @@ export const MergeBranchModal: React.FC = () => {
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 select-none animate-in fade-in-20"
+      className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[4px] flex items-center justify-center p-4 select-none animate-in fade-in-20"
       onClick={() => setMergeModalOpen(false)}
     >
       <div 
-        className="w-full max-w-md bg-white border border-zinc-200 rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95"
+        className="w-full max-w-md bg-white border border-black/[0.12] rounded-2xl shadow-macos-modal overflow-hidden animate-in zoom-in-95"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-[#fafafa]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.08] bg-[#fbfbfb]">
           <div className="flex items-center space-x-2">
             <GitMerge className="w-4 h-4 text-zinc-700" />
-            <h3 className="text-sm font-semibold text-zinc-900">Merge Branch</h3>
+            <h3 className="text-sm font-semibold text-zinc-900 tracking-tight">Merge Branch</h3>
           </div>
           <button
             onClick={() => setMergeModalOpen(false)}
-            className="p-1 rounded text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
+            className="macos-btn p-1 text-zinc-400 hover:text-zinc-700"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {/* Form */}
         <form onSubmit={handleMerge} className="p-5 space-y-4">
           {error && (
-            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-start space-x-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
+            <div className="p-3 rounded-lg bg-[#ff3b30]/10 border border-[#ff3b30]/20 text-xs text-[#a8140c] flex items-start space-x-2">
+              <AlertCircle className="w-4 h-4 text-[#ff3b30] flex-shrink-0 mt-0.5" />
               <div className="leading-relaxed break-words">{error}</div>
             </div>
           )}
 
           {/* Current Target Indicator */}
-          <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-between text-xs">
+          <div className="p-3 rounded-lg bg-black/[0.03] border border-black/[0.06] flex items-center justify-between text-xs">
             <span className="text-zinc-600">Merge into active branch:</span>
-            <span className="font-semibold text-emerald-800 font-mono bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center space-x-1">
-              <GitBranch className="w-3 h-3 text-emerald-600" />
+            <span className="font-semibold text-[#1e6f32] font-mono bg-[#34c759]/15 px-2 py-0.5 rounded-[4px] border border-[#34c759]/30 flex items-center space-x-1">
+              <GitBranch className="w-3 h-3 text-[#34c759]" />
               <span>{currentBranch}</span>
             </span>
           </div>
@@ -114,7 +114,7 @@ export const MergeBranchModal: React.FC = () => {
                   setSourceBranch(e.target.value);
                   setError(null);
                 }}
-                className="w-full px-3 py-2 bg-white border border-zinc-300 rounded-lg text-xs text-zinc-900 focus:outline-none focus:border-zinc-500 font-mono cursor-pointer"
+                className="macos-input w-full px-3 py-2 text-xs font-mono cursor-pointer"
               >
                 {availableBranches.map((name) => (
                   <option key={name} value={name}>
@@ -131,24 +131,24 @@ export const MergeBranchModal: React.FC = () => {
               type="checkbox"
               checked={noFastForward}
               onChange={(e) => setNoFastForward(e.target.checked)}
-              className="rounded bg-white border-zinc-300 text-zinc-900 focus:ring-0 w-3.5 h-3.5"
+              className="rounded bg-white border-black/[0.2] text-[#007aff] focus:ring-0 w-3.5 h-3.5"
             />
             <span>Create a merge commit (<code className="font-mono text-zinc-800 text-[11px]">--no-ff</code>)</span>
           </label>
 
           {/* Actions */}
-          <div className="flex items-center justify-end space-x-2 pt-3 border-t border-zinc-200">
+          <div className="flex items-center justify-end space-x-2 pt-3 border-t border-black/[0.08]">
             <button
               type="button"
               onClick={() => setMergeModalOpen(false)}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100"
+              className="macos-btn px-3 py-1.5"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!branchToMerge || isLoading}
-              className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="macos-btn-primary px-4 py-1.5 space-x-1.5"
             >
               {isLoading ? (
                 <>

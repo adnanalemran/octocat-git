@@ -74,6 +74,7 @@ interface GitState {
   targetMergeBranch: string | null;
   gitFlowConfig: GitFlowConfig | null;
   isConsoleOpen: boolean;
+  isCommitDetailsOpen: boolean;
   searchQuery: string;
   logs: GitCommandLog[];
 
@@ -150,6 +151,8 @@ interface GitState {
   setGitFlowModalOpen: (open: boolean) => void;
   setMergeModalOpen: (open: boolean, branchName?: string | null) => void;
   setConsoleOpen: (open: boolean) => void;
+  setCommitDetailsOpen: (open: boolean) => void;
+  toggleCommitDetails: () => void;
   addLog: (log: GitCommandLog) => void;
   clearError: () => void;
 }
@@ -196,6 +199,7 @@ export const useGitStore = create<GitState>((set, get) => ({
   targetMergeBranch: null,
   gitFlowConfig: null,
   isConsoleOpen: false,
+  isCommitDetailsOpen: true,
   searchQuery: '',
   logs: [],
 
@@ -1076,6 +1080,8 @@ export const useGitStore = create<GitState>((set, get) => ({
     set({ isMergeModalOpen, targetMergeBranch }),
 
   setConsoleOpen: (isConsoleOpen) => set({ isConsoleOpen }),
+  setCommitDetailsOpen: (isCommitDetailsOpen) => set({ isCommitDetailsOpen }),
+  toggleCommitDetails: () => set((state) => ({ isCommitDetailsOpen: !state.isCommitDetailsOpen })),
   addLog: (log) => set((state) => ({ logs: [log, ...state.logs.slice(0, 99)] })),
   clearError: () => set({ error: null }),
 

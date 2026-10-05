@@ -15,17 +15,19 @@
 
   body {
     background-color: #ffffff;
-    color: #18181b;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #1c1c1e;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Pro", Inter, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     user-select: none;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
-  /* Clean Minimalist Scrollbars */
+  /* macOS Smooth Minimalist Scrollbars */
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
   }
 
   ::-webkit-scrollbar-track {
@@ -33,16 +35,178 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #e4e4e7;
+    background: rgba(0, 0, 0, 0.15);
     border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #d4d4d8;
+    background: rgba(0, 0, 0, 0.28);
+    background-clip: padding-box;
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace;
+    font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "JetBrains Mono", monospace;
+  }
+}
+
+/* macOS Design System Utilities */
+@layer components {
+  /* Standard macOS Button */
+  .macos-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background-color: #ffffff;
+    color: #1d1d1f;
+    box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.04);
+    transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+  }
+
+  .macos-btn:hover:not(:disabled) {
+    background-color: #f7f7f8;
+    border-color: rgba(0, 0, 0, 0.16);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.07);
+  }
+
+  .macos-btn:active:not(:disabled) {
+    background-color: #efeff1;
+    transform: translateY(0.5px);
+    box-shadow: none;
+  }
+
+  .macos-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* macOS Primary Accent Button */
+  .macos-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background-color: #007aff;
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 122, 255, 0.25), 0 1px 1px rgba(0, 0, 0, 0.06);
+    transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+  }
+
+  .macos-btn-primary:hover:not(:disabled) {
+    background-color: #0071e3;
+    box-shadow: 0 2px 4px rgba(0, 122, 255, 0.35);
+  }
+
+  .macos-btn-primary:active:not(:disabled) {
+    background-color: #0062c4;
+    transform: translateY(0.5px);
+  }
+
+  .macos-btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* macOS Input Field */
+  .macos-input {
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background-color: #ffffff;
+    color: #1d1d1f;
+    box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.04);
+    font-size: 12px;
+    transition: all 0.15s ease;
+  }
+
+  .macos-input:focus {
+    outline: none;
+    border-color: #007aff;
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.22), inset 0 1px 1px rgba(0, 0, 0, 0.04);
+  }
+
+  /* macOS Segmented Control */
+  .macos-segmented {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 7px;
+    background-color: rgba(120, 120, 128, 0.12);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .macos-segmented-item {
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 5px;
+    color: #48484a;
+    transition: all 0.12s ease;
+    user-select: none;
+  }
+
+  .macos-segmented-item:hover:not(.active) {
+    color: #1d1d1f;
+  }
+
+  .macos-segmented-item.active {
+    background-color: #ffffff;
+    color: #1d1d1f;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+
+  /* macOS Card */
+  .macos-card {
+    border-radius: 10px;
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  }
+
+  /* macOS Traffic Light Buttons */
+  .macos-traffic-light {
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-width: 1px;
+    transition: all 0.1s ease;
+  }
+
+  .macos-traffic-light-close {
+    background-color: #ff5f57;
+    border-color: #e0443e;
+  }
+
+  .macos-traffic-light-minimize {
+    background-color: #febc2e;
+    border-color: #d89e24;
+  }
+
+  .macos-traffic-light-maximize {
+    background-color: #28c840;
+    border-color: #1aab29;
+  }
+
+  .macos-traffic-light:active {
+    filter: brightness(0.85);
   }
 }
 

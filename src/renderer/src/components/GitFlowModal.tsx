@@ -193,38 +193,38 @@ export const GitFlowModal: React.FC = () => {
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 select-none animate-in fade-in-20"
+      className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[4px] flex items-center justify-center p-4 select-none animate-in fade-in-20"
       onClick={() => setGitFlowModalOpen(false)}
     >
       <div 
-        className="w-full max-w-xl bg-white border border-zinc-200 rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95"
+        className="w-full max-w-xl bg-white border border-black/[0.12] rounded-2xl shadow-macos-modal overflow-hidden animate-in zoom-in-95"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 bg-[#fafafa]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-black/[0.08] bg-[#fbfbfb]">
           <div className="flex items-center space-x-2.5">
-            <div className="w-7 h-7 rounded-lg bg-zinc-900 flex items-center justify-center text-white">
+            <div className="w-7 h-7 rounded-lg bg-zinc-900 flex items-center justify-center text-white shadow-xs">
               <GitFork className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-zinc-900">Git Flow Workflow</h3>
+              <h3 className="text-sm font-semibold text-zinc-900 tracking-tight">Git Flow Workflow</h3>
               <p className="text-[11px] text-zinc-500">Structured branching for production releases & features</p>
             </div>
           </div>
           <button
             onClick={() => setGitFlowModalOpen(false)}
-            className="p-1 rounded text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
+            className="macos-btn p-1 text-zinc-400 hover:text-zinc-700"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {/* BODY: If Not Initialized -> Setup Wizard */}
         {!gitFlowConfig?.isInitialized ? (
           <form onSubmit={handleInit} className="p-6 space-y-4">
-            <div className="p-3.5 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1">
-              <div className="font-semibold flex items-center space-x-1.5 text-blue-950">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+            <div className="p-3.5 rounded-xl bg-[#007aff]/10 border border-[#007aff]/20 text-xs text-zinc-900 space-y-1">
+              <div className="font-semibold flex items-center space-x-1.5 text-[#007aff]">
+                <Sparkles className="w-3.5 h-3.5 text-[#007aff]" />
                 <span>Initialize Git Flow in this Repository</span>
               </div>
               <p className="text-zinc-600 leading-relaxed text-[11px]">
@@ -239,7 +239,7 @@ export const GitFlowModal: React.FC = () => {
                   type="text"
                   value={initMaster}
                   onChange={(e) => setInitMaster(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-zinc-300 rounded-lg text-zinc-900 focus:outline-none focus:border-zinc-500 font-mono text-[11px]"
+                  className="macos-input w-full px-3 py-2 font-mono text-[11px]"
                 />
                 <span className="text-[10px] text-zinc-500 mt-1 block">Usually 'main' or 'master'</span>
               </div>
@@ -250,7 +250,7 @@ export const GitFlowModal: React.FC = () => {
                   type="text"
                   value={initDevelop}
                   onChange={(e) => setInitDevelop(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-zinc-300 rounded-lg text-zinc-900 focus:outline-none focus:border-zinc-500 font-mono text-[11px]"
+                  className="macos-input w-full px-3 py-2 font-mono text-[11px]"
                 />
                 <span className="text-[10px] text-zinc-500 mt-1 block">Integration branch (develop)</span>
               </div>
@@ -263,7 +263,7 @@ export const GitFlowModal: React.FC = () => {
                   type="text"
                   value={initFeature}
                   onChange={(e) => setInitFeature(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-zinc-300 rounded-md text-zinc-800 focus:outline-none font-mono text-[11px]"
+                  className="macos-input w-full px-2.5 py-1.5 font-mono text-[11px]"
                 />
               </div>
 
@@ -273,7 +273,7 @@ export const GitFlowModal: React.FC = () => {
                   type="text"
                   value={initRelease}
                   onChange={(e) => setInitRelease(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-zinc-300 rounded-md text-zinc-800 focus:outline-none font-mono text-[11px]"
+                  className="macos-input w-full px-2.5 py-1.5 font-mono text-[11px]"
                 />
               </div>
 
@@ -283,23 +283,23 @@ export const GitFlowModal: React.FC = () => {
                   type="text"
                   value={initHotfix}
                   onChange={(e) => setInitHotfix(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-zinc-300 rounded-md text-zinc-800 focus:outline-none font-mono text-[11px]"
+                  className="macos-input w-full px-2.5 py-1.5 font-mono text-[11px]"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end space-x-2 pt-4 border-t border-zinc-200">
+            <div className="flex items-center justify-end space-x-2 pt-4 border-t border-black/[0.08]">
               <button
                 type="button"
                 onClick={() => setGitFlowModalOpen(false)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100"
+                className="macos-btn px-3 py-1.5"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-white shadow-sm"
+                className="macos-btn-primary px-4 py-1.5 space-x-1.5"
               >
                 <span>Initialize Git Flow</span>
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -310,16 +310,16 @@ export const GitFlowModal: React.FC = () => {
           /* BODY: Initialized -> Action Tabs */
           <div className="flex flex-col">
             {/* Action Navigation Tabs */}
-            <div className="flex items-center border-b border-zinc-200 bg-[#fafafa] px-4 overflow-x-auto text-xs font-medium">
+            <div className="flex items-center border-b border-black/[0.08] bg-[#fbfbfb] px-4 overflow-x-auto text-xs font-medium">
               <button
                 onClick={() => { setActiveTab('start-feature'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'start-feature'
-                    ? 'border-purple-600 text-purple-700 font-semibold'
+                    ? 'border-[#af52de] text-[#6c2896] font-semibold'
                     : 'border-transparent text-zinc-500 hover:text-zinc-900'
                 }`}
               >
-                <Zap className="w-3.5 h-3.5 text-purple-600" />
+                <Zap className="w-3.5 h-3.5 text-[#af52de]" />
                 <span>Start Feature</span>
               </button>
 
@@ -327,11 +327,11 @@ export const GitFlowModal: React.FC = () => {
                 onClick={() => { setActiveTab('finish-feature'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'finish-feature'
-                    ? 'border-purple-600 text-purple-700 font-semibold'
+                    ? 'border-[#af52de] text-[#6c2896] font-semibold'
                     : 'border-transparent text-zinc-500 hover:text-zinc-900'
                 }`}
               >
-                <CheckCircle2 className="w-3.5 h-3.5 text-purple-600" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#af52de]" />
                 <span>Finish Feature</span>
               </button>
 
@@ -339,11 +339,11 @@ export const GitFlowModal: React.FC = () => {
                 onClick={() => { setActiveTab('start-release'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'start-release'
-                    ? 'border-amber-600 text-amber-800 font-semibold'
+                    ? 'border-[#ff9500] text-[#9a4b00] font-semibold'
                     : 'border-transparent text-zinc-500 hover:text-zinc-900'
                 }`}
               >
-                <Package className="w-3.5 h-3.5 text-amber-600" />
+                <Package className="w-3.5 h-3.5 text-[#ff9500]" />
                 <span>Start Release</span>
               </button>
 
@@ -351,11 +351,11 @@ export const GitFlowModal: React.FC = () => {
                 onClick={() => { setActiveTab('finish-release'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'finish-release'
-                    ? 'border-amber-600 text-amber-800 font-semibold'
+                    ? 'border-[#ff9500] text-[#9a4b00] font-semibold'
                     : 'border-transparent text-zinc-500 hover:text-zinc-900'
                 }`}
               >
-                <Tag className="w-3.5 h-3.5 text-amber-600" />
+                <Tag className="w-3.5 h-3.5 text-[#ff9500]" />
                 <span>Finish Release</span>
               </button>
 
@@ -363,11 +363,11 @@ export const GitFlowModal: React.FC = () => {
                 onClick={() => { setActiveTab('start-hotfix'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'start-hotfix'
-                    ? 'border-rose-600 text-rose-700 font-semibold'
+                    ? 'border-[#ff3b30] text-[#a8140c] font-semibold'
                     : 'border-transparent text-zinc-500 hover:text-zinc-900'
                 }`}
               >
-                <Flame className="w-3.5 h-3.5 text-rose-600" />
+                <Flame className="w-3.5 h-3.5 text-[#ff3b30]" />
                 <span>Start Hotfix</span>
               </button>
 
@@ -375,11 +375,11 @@ export const GitFlowModal: React.FC = () => {
                 onClick={() => { setActiveTab('finish-hotfix'); setLocalError(null); }}
                 className={`py-3 px-3 border-b-2 flex items-center space-x-1.5 transition-colors whitespace-nowrap ${
                   activeTab === 'finish-hotfix'
-                    ? 'border-rose-600 text-rose-700 font-semibold'
+                    ? 'border-[#ff3b30] text-[#a8140c] font-semibold'
                     : 'border-transparent text-zinc-500 hover:text-zinc-900'
                 }`}
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-rose-600" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#ff3b30]" />
                 <span>Finish Hotfix</span>
               </button>
             </div>
@@ -387,7 +387,7 @@ export const GitFlowModal: React.FC = () => {
             {/* TAB PANELS */}
             <div className="p-6 bg-white">
               {activeError && (
-                <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start space-x-2 text-xs text-red-700 animate-in fade-in-50">
+                <div className="mb-4 p-3 rounded-lg bg-[#ff3b30]/10 border border-[#ff3b30]/20 flex items-start space-x-2 text-xs text-[#a8140c] animate-in fade-in-50">
                   <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <p className="font-semibold text-red-800">Git Flow Operation Failed</p>

@@ -7,13 +7,13 @@
   "author": "Octocat Software",
   "license": "MIT",
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "dev:web": "vite",
-    "build:main": "esbuild src/main/index.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/main/index.cjs --external:electron",
-    "build:preload": "esbuild src/preload/index.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/preload/index.cjs --external:electron",
-    "build:renderer": "vite build",
-    "build": "npm run build:main && npm run build:preload && npm run build:renderer",
-    "build:installer": "npm run build && electron-builder --win nsis",
+    "dev": "node init && node scripts/dev.mjs",
+    "dev:web": "node init && vite",
+    "build:main": "node init && esbuild src/main/index.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/main/index.cjs --external:electron",
+    "build:preload": "node init && esbuild src/preload/index.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/preload/index.cjs --external:electron",
+    "build:renderer": "node init && vite build",
+    "build": "node init && npm run build:main && npm run build:preload && npm run build:renderer",
+    "build:installer": "node init && npm run build && electron-builder --win nsis",
     "dist": "npm run build:installer",
     "package": "npm run build:installer",
     "typecheck": "tsc --noEmit"
@@ -52,7 +52,7 @@
   "build": {
     "appId": "com.octocat.desktop",
     "productName": "Octocat",
-    "copyright": "Copyright © 2026 Octocat Software",
+    "copyright": "Copyright \u00a9 2026 Octocat Software",
     "directories": {
       "output": "release",
       "buildResources": "build"

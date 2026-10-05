@@ -262,15 +262,15 @@ export const CommandPalette: React.FC = () => {
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-start justify-center pt-24 select-none animate-in fade-in-20 duration-100"
+      className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[4px] flex items-start justify-center pt-24 select-none animate-in fade-in-20 duration-100"
       onClick={() => setCommandPaletteOpen(false)}
     >
       <div 
-        className="w-full max-w-xl bg-white border border-zinc-200 rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-100"
+        className="w-full max-w-xl bg-white/95 backdrop-blur-xl border border-black/[0.12] rounded-2xl shadow-macos-modal overflow-hidden animate-in zoom-in-95 duration-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center px-4 py-3 border-b border-zinc-200 bg-[#fafafa]">
+        <div className="flex items-center px-4 py-3.5 border-b border-black/[0.08] bg-[#fbfbfb]">
           <Search className="w-4 h-4 text-zinc-400 mr-3 flex-shrink-0" />
           <input
             ref={inputRef}
@@ -282,17 +282,17 @@ export const CommandPalette: React.FC = () => {
               setSelectedIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            className="flex-1 bg-transparent border-none text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none"
+            className="flex-1 bg-transparent border-none text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none font-medium"
           />
-          <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-white text-zinc-500 border border-zinc-200 font-mono">
+          <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-white text-zinc-500 border border-black/[0.1] font-mono shadow-[0_1px_1px_rgba(0,0,0,0.03)]">
             ESC
           </kbd>
         </div>
 
         {/* Results List */}
-        <div className="max-h-80 overflow-y-auto p-2 space-y-1 bg-white">
+        <div className="max-h-80 overflow-y-auto p-1.5 space-y-0.5 bg-white/80">
           {filteredCommands.length === 0 ? (
-            <div className="py-6 text-center text-xs text-zinc-400">
+            <div className="py-8 text-center text-xs text-zinc-400">
               No matching commands found
             </div>
           ) : (
@@ -303,17 +303,17 @@ export const CommandPalette: React.FC = () => {
                   key={cmd.id}
                   onClick={() => handleSelect(cmd)}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors text-left ${
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors text-left group/cmd ${
                     isSelected
-                      ? 'bg-zinc-900 text-white font-medium'
-                      : 'hover:bg-zinc-100 text-zinc-800'
+                      ? 'bg-[#007aff] text-white font-medium shadow-sm'
+                      : 'hover:bg-black/[0.04] text-zinc-800'
                   }`}
                 >
                   <div className="flex items-center space-x-3 truncate">
-                    {cmd.icon}
+                    <span className={isSelected ? 'text-white brightness-125' : ''}>{cmd.icon}</span>
                     <span className="truncate">{cmd.title}</span>
                   </div>
-                  <span className={`text-[10px] uppercase tracking-wider ${isSelected ? 'text-zinc-300' : 'text-zinc-400'}`}>
+                  <span className={`text-[10px] uppercase tracking-wider ${isSelected ? 'text-white/80' : 'text-zinc-400'}`}>
                     {cmd.category}
                   </span>
                 </button>

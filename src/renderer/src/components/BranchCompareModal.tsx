@@ -123,23 +123,23 @@ export const BranchCompareModal: React.FC = () => {
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 select-none animate-in fade-in-20"
+      className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[4px] flex items-center justify-center p-4 select-none animate-in fade-in-20"
       onClick={() => setCompareModalOpen(false)}
     >
       <div 
         id="branch-compare-modal-content"
-        className="w-[96vw] max-w-6xl h-[88vh] bg-white border border-zinc-200 rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 select-text"
+        className="w-[96vw] max-w-6xl h-[88vh] bg-white border border-black/[0.12] rounded-2xl shadow-macos-modal flex flex-col overflow-hidden animate-in zoom-in-95 select-text"
         onClick={(e) => e.stopPropagation()}
       >
         {/* TOP HEADER: Branch Selectors, Swap Direction & Metrics */}
-        <div className="px-6 py-3.5 border-b border-zinc-200 bg-[#fafafa] flex flex-col space-y-3 flex-shrink-0 select-none">
+        <div className="px-6 py-3.5 border-b border-black/[0.08] bg-[#fbfbfb] flex flex-col space-y-3 flex-shrink-0 select-none">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center text-white">
+              <div className="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center text-white shadow-xs">
                 <GitCompare className="w-4 h-4 text-white" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-zinc-900 flex items-center space-x-2">
+                <h3 className="text-sm font-semibold text-zinc-900 flex items-center space-x-2 tracking-tight">
                   <span>Branch Comparison & Diff</span>
                   {isComparing && <Loader2 className="w-3.5 h-3.5 text-zinc-400 animate-spin" />}
                 </h3>
@@ -151,14 +151,14 @@ export const BranchCompareModal: React.FC = () => {
 
             <button
               onClick={() => setCompareModalOpen(false)}
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/60 transition-colors"
+              className="macos-btn p-1 text-zinc-400 hover:text-zinc-700"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Branch Selectors & Direction Swap Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-lg border border-zinc-200">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-black/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
             <div className="flex items-center space-x-3 flex-1 min-w-[500px]">
               {/* Target / Base Branch */}
               <div className="flex-1">
@@ -166,14 +166,14 @@ export const BranchCompareModal: React.FC = () => {
                   <label className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                     Target Branch (Base)
                   </label>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-zinc-100 text-zinc-600 font-mono">
+                  <span className="text-[9px] px-1.5 py-0.2 rounded-[4px] bg-black/[0.04] text-zinc-600 font-mono border border-black/[0.06]">
                     Reference
                   </span>
                 </div>
                 <select
                   value={compareBaseBranch}
                   onChange={(e) => setCompareBranches(e.target.value, compareSourceBranch)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-zinc-300 rounded-md text-xs font-mono font-medium text-zinc-900 focus:outline-none focus:border-zinc-500 shadow-xs"
+                  className="macos-input w-full px-2.5 py-1.5 text-xs font-mono font-medium text-zinc-900"
                 >
                   {availableBranches.map(b => (
                     <option key={`base-${b}`} value={b}>{b}</option>
@@ -187,26 +187,26 @@ export const BranchCompareModal: React.FC = () => {
                   type="button"
                   onClick={() => swapCompareBranches()}
                   title="Swap comparison direction"
-                  className="p-2 rounded-lg bg-zinc-100 border border-zinc-200 hover:bg-zinc-200 hover:border-zinc-300 text-zinc-700 transition-all flex items-center justify-center group active:scale-95 shadow-xs"
+                  className="macos-btn p-2"
                 >
-                  <ArrowLeftRight className="w-4 h-4 text-zinc-600 group-hover:text-zinc-900 group-hover:rotate-180 transition-transform duration-300" />
+                  <ArrowLeftRight className="w-4 h-4 text-zinc-600 hover:text-zinc-900 transition-transform" />
                 </button>
               </div>
 
               {/* Source / Compare Branch */}
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-[10px] font-semibold uppercase tracking-wider text-purple-700">
+                  <label className="text-[10px] font-semibold uppercase tracking-wider text-[#af52de]">
                     Source Branch (Compare)
                   </label>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-purple-50 text-purple-700 font-mono font-semibold border border-purple-200">
+                  <span className="text-[9px] px-1.5 py-0.2 rounded-[4px] bg-[#af52de]/15 text-[#6c2896] font-mono font-semibold border border-[#af52de]/30">
                     Changes
                   </span>
                 </div>
                 <select
                   value={compareSourceBranch}
                   onChange={(e) => setCompareBranches(compareBaseBranch, e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-purple-300 rounded-md text-xs font-mono font-medium text-zinc-900 focus:outline-none focus:border-purple-600 shadow-xs"
+                  className="macos-input w-full px-2.5 py-1.5 text-xs font-mono font-medium text-zinc-900 border-[#af52de]/40 focus:border-[#af52de]"
                 >
                   {availableBranches.map(b => (
                     <option key={`compare-${b}`} value={b}>{b}</option>
@@ -219,31 +219,31 @@ export const BranchCompareModal: React.FC = () => {
             <div className="flex items-center space-x-2 text-xs font-mono">
               <span 
                 title="Commits in source that are not in target"
-                className="px-2 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center space-x-1"
+                className="px-2 py-0.5 rounded-full bg-[#34c759]/15 text-[#1e6f32] border border-[#34c759]/30 flex items-center space-x-1 font-semibold"
               >
-                <ArrowUp className="w-3 h-3 text-emerald-600" />
+                <ArrowUp className="w-3 h-3 text-[#34c759] stroke-[2.5]" />
                 <span>{compareSummary?.stats.aheadCount || 0} ahead</span>
               </span>
 
               <span 
                 title="Commits in target that are not in source"
-                className="px-2 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200 flex items-center space-x-1"
+                className="px-2 py-0.5 rounded-full bg-[#007aff]/15 text-[#0060c7] border border-[#007aff]/30 flex items-center space-x-1 font-semibold"
               >
-                <ArrowDown className="w-3 h-3 text-blue-600" />
+                <ArrowDown className="w-3 h-3 text-[#007aff] stroke-[2.5]" />
                 <span>{compareSummary?.stats.behindCount || 0} behind</span>
               </span>
 
               <span 
                 title="Total modified, added, and deleted files"
-                className="px-2 py-1 rounded bg-zinc-100 text-zinc-800 border border-zinc-200"
+                className="px-2 py-0.5 rounded-full bg-black/[0.05] text-zinc-800 border border-black/[0.08]"
               >
                 {compareSummary?.stats.filesCount || 0} files
               </span>
 
               {Boolean(compareSummary?.stats.additions || compareSummary?.stats.deletions) && (
-                <span className="px-2 py-1 rounded bg-zinc-50 border border-zinc-200 flex items-center space-x-1.5">
-                  <span className="text-emerald-700 font-semibold">+{compareSummary?.stats.additions || 0}</span>
-                  <span className="text-rose-700 font-semibold">-{compareSummary?.stats.deletions || 0}</span>
+                <span className="px-2 py-0.5 rounded-full bg-black/[0.04] border border-black/[0.08] flex items-center space-x-1.5">
+                  <span className="text-[#248a3d] font-bold">+{compareSummary?.stats.additions || 0}</span>
+                  <span className="text-[#cf222e] font-bold">-{compareSummary?.stats.deletions || 0}</span>
                 </span>
               )}
             </div>
