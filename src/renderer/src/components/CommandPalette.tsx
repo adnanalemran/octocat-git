@@ -14,7 +14,10 @@ import {
   FileText,
   GitMerge,
   GitFork,
-  GitCompare
+  GitCompare,
+  ChevronRight,
+  ChevronLeft,
+  X
 } from 'lucide-react';
 import { useGitStore } from '../stores/useGitStore';
 import { gitClient } from '../lib/gitClient';
@@ -36,7 +39,13 @@ export const CommandPalette: React.FC = () => {
     pull,
     push,
     checkoutBranch,
-    openRepoDialog
+    openRepoDialog,
+    tabs,
+    activeTabId,
+    switchTab,
+    closeTab,
+    nextTab,
+    previousTab
   } = useGitStore();
 
   const [search, setSearch] = useState('');
@@ -183,6 +192,46 @@ export const CommandPalette: React.FC = () => {
       category: 'Checkout',
       icon: <GitBranch className="w-4 h-4 text-zinc-600" />,
       action: () => checkoutBranch(b.name)
+    })),
+    // Tabs & Multiple Projects
+    {
+      id: 'tab-new',
+      title: 'New Tab: Open Local Project...',
+      category: 'Tabs',
+      icon: <Plus className="w-4 h-4 text-blue-600" />,
+      action: () => openRepoDialog()
+    },
+    ...(tabs.length > 1 ? [
+      {
+        id: 'tab-next',
+        title: 'Next Tab',
+        category: 'Tabs',
+        icon: <ChevronRight className="w-4 h-4 text-zinc-600" />,
+        action: () => nextTab()
+      },
+      {
+        id: 'tab-prev',
+        title: 'Previous Tab',
+        category: 'Tabs',
+        icon: <ChevronLeft className="w-4 h-4 text-zinc-600" />,
+        action: () => previousTab()
+      },
+    ] : []),
+    ...(activeTabId ? [
+      {
+        id: 'tab-close',
+        title: 'Close Active Tab',
+        category: 'Tabs',
+        icon: <X className="w-4 h-4 text-rose-600" />,
+        action: () => closeTab(activeTabId)
+      }
+    ] : []),
+    ...tabs.filter(t => t.id !== activeTabId).map(t => ({
+      id: `tab-switch-${t.id}`,
+      title: `Switch to Tab: ${t.repoName}`,
+      category: 'Tabs',
+      icon: <FolderGit2 className="w-4 h-4 text-zinc-600" />,
+      action: () => switchTab(t.id)
     }))
   ];
 
